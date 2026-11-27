@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RedLine Roleplay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #ef4444;
+            --accent-soft: rgba(239, 68, 68, 0.22);
+            --text-main: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.76);
+            --text-muted: rgba(255, 255, 255, 0.56);
+            --card-bg: rgba(12, 16, 22, 0.36);
+            --card-border: rgba(255, 255, 255, 0.14);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0b0f14;
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* =========================================================
+           FOND CASCADE D'EAU NATURELLE & MOUVEMENT DOUX
+           ========================================================= */
+        .waterfall-bg {
+            position: fixed;
+            inset: -4%;
+            z-index: 1;
+            background-image: url('https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=1920&q=90');
+            background-size: cover;
+            background-position: center;
+            animation: gentlePan 28s ease-in-out infinite alternate;
+            filter: saturate(1.12) contrast(1.04) brightness(0.88);
+        }
+
+        @keyframes gentlePan {
+            0%   { transform: scale(1.03) translate(0%, 0%); }
+            50%  { transform: scale(1.07) translate(-1.2%, -0.6%); }
+            100% { transform: scale(1.1) translate(1%, -1.1%); }
+        }
+
+        /* Léger dégradé uniquement en haut et en bas pour garder la cascade visible au centre */
+        .edge-scrim {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg,
+                    rgba(8, 11, 16, 0.58) 0%,
+                    rgba(8, 11, 16, 0.08) 32%,
+                    rgba(8, 11, 16, 0.12) 68%,
+                    rgba(8, 11, 16, 0.72) 100%
+                );
+        }
+
+        /* Fines gouttelettes / brume légère qui descendent naturellement */
+        #mist-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* =========================================================
+           MISE EN PAGE AÉRÉE & TRANSPARENTE
+           ========================================================= */
+        .layout {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            height: 100%;
+            padding: 38px 52px 34px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* En-tête */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            animation: fadeUp 0.8s ease forwards;
+        }
+
+        .status-pills {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            background: rgba(12, 16, 22, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+            color: var(--text-dim);
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+            animation: softPulse 2s infinite;
+        }
+
+        @keyframes softPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%      { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .brand-name {
+            font-size: 46px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1.05;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+        }
+
+        .brand-name span {
+            color: var(--accent);
+        }
+
+        .brand-author {
+            margin-top: 6px;
+            font-size: 14.5px;
+            font-weight: 400;
+            color: var(--text-dim);
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+        }
+
+        .brand-author strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Infos serveur discrètes en haut à droite */
+        .info-strip {
+            display: flex;
+            gap: 12px;
+        }
+
+        .info-box {
+            padding: 10px 16px;
+            border-radius: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(8px);
+            min-width: 128px;
+        }
+
+        .info-box small {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+        }
+
+        .info-box strong {
+            display: block;
+            margin-top: 2px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        /* Zone centrale : deux cartes légères sur les côtés, cascade bien dégagée au centre */
+        .middle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 28px;
+            margin: auto 0 18px;
+        }
+
+        .glass-panel {
+            width: 390px;
+            max-width: 100%;
+            padding: 22px 24px;
+            border-radius: 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+            animation: fadeUp 0.95s ease forwards;
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            background: var(--accent);
+        }
+
+        .server-points {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 13.5px;
+            line-height: 1.45;
+            color: var(--text-dim);
+        }
+
+        .server-points li strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Bloc Tips à droite */
+        .tip-box {
+            min-height: 126px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .tip-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fca5a5;
+            margin-bottom: 6px;
+        }
+
+        .tip-content {
+            font-size: 14.5px;
+            line-height: 1.5;
+            color: #ffffff;
+            transition: opacity 0.4s ease;
+        }
+
+        .tip-footer {
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .tip-dots {
+            display: flex;
+            gap: 5px;
+        }
+
+        .tip-dots span {
+            width: 14px;
+            height: 3px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.22);
+            transition: all 0.3s ease;
+        }
+
+        .tip-dots span.active {
+            width: 24px;
+            background: var(--accent);
+        }
+
+        /* Barre de chargement en bas */
+        .bottom-loader {
+            padding: 15px 22px;
+            border-radius: 14px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+            animation: fadeUp 1.05s ease forwards;
+        }
+
+        .loader-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 9px;
+            gap: 16px;
+        }
+
+        .loader-status {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .loader-meta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .loader-files {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .loader-pct {
+            font-size: 15px;
+            font-weight: 700;
+            color: #fca5a5;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 6%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #dc2626, #f87171);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cascade d'eau en arrière-plan -->
+    <div class="waterfall-bg"></div>
+    <div class="edge-scrim"></div>
+    <canvas id="mist-canvas"></canvas>
+
+    <div class="layout">
+        <!-- En-tête -->
+        <header class="top-header">
+            <div>
+                <div class="status-pills">
+                    <span class="pill"><span class="dot"></span> En développement</span>
+                    <span class="pill">Créé en Novembre 2026</span>
+                </div>
+                <h1 class="brand-name">Red<span>Line</span> Roleplay</h1>
+                <p class="brand-author">Créé et développé par <strong>MrZone</strong></p>
+            </div>
+
+            <div class="info-strip">
+                <div class="info-box">
+                    <small>Carte</small>
+                    <strong id="map-name">rp_rockford_glife_new_v1</strong>
+                </div>
+                <div class="info-box">
+                    <small>Mode</small>
+                    <strong id="gamemode-name">DarkRP</strong>
+                </div>
+                <div class="info-box">
+                    <small>Joueur</small>
+                    <strong id="player-steamid">Connexion...</strong>
+                </div>
+            </div>
+        </header>
+
+        <!-- Infos générales + Tips -->
+        <div class="middle-row">
+            <section class="glass-panel">
+                <h2 class="panel-title">À propos du serveur</h2>
+                <ul class="server-points">
+                    <li><strong>RedLine Roleplay :</strong> Projet français lancé en novembre 2026, actuellement en développement et en phase de tests.</li>
+                    <li><strong>Gameplay :</strong> Métiers variés, économie équilibrée et armes CW 2.0 avec port visible dans le dos.</li>
+                    <li><strong>Ambiance :</strong> Un serveur pensé pour des scènes roleplay suivies, sans prise de tête inutile.</li>
+                </ul>
+            </section>
+
+            <section class="glass-panel tip-box">
+                <div>
+                    <div class="tip-label">Tip du moment</div>
+                    <p class="tip-content" id="tip-text">Appuie sur F4 en jeu pour découvrir les métiers disponibles et gérer tes achats.</p>
+                </div>
+                <div class="tip-footer">
+                    <span>Infos & astuces en jeu</span>
+                    <div class="tip-dots" id="tip-dots">
+                        <span class="active"></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Progression GMod -->
+        <footer class="bottom-loader">
+            <div class="loader-top">
+                <span class="loader-status" id="status-label">Connexion au serveur...</span>
+                <div class="loader-meta">
+                    <span class="loader-files" id="files-counter">Préparation...</span>
+                    <span class="loader-pct" id="progress-percent">0%</span>
+                </div>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Rotation des tips
+        const tips = [
+            "Appuie sur F4 en jeu pour découvrir les métiers disponibles et gérer tes achats.",
+            "Tape /// suivi de ton message dans le chat si tu as besoin d'aide d'un membre du staff.",
+            "Prends le temps d'explorer la ville et de discuter avec les autres joueurs pour lancer de bonnes scènes.",
+            "Le serveur étant en développement, n'hésite pas à signaler tout bug ou idée d'amélioration à MrZone."
+        ];
+        let tipIdx = 0;
+        const tipEl = document.getElementById('tip-text');
+        const dotEls = document.querySelectorAll('#tip-dots span');
+
+        setInterval(() => {
+            tipEl.style.opacity = '0';
+            setTimeout(() => {
+                tipIdx = (tipIdx + 1) % tips.length;
+                tipEl.textContent = tips[tipIdx];
+                dotEls.forEach((d, i) => d.classList.toggle('active', i === tipIdx));
+                tipEl.style.opacity = '1';
+            }, 350);
+        }, 6500);
+
+        // Fines gouttelettes / embruns légers de cascade
+        const canvas = document.getElementById('mist-canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+
+        function resizeCanvas() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const drops = Array.from({ length: 42 }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            len: Math.random() * 14 + 6,
+            vy: Math.random() * 2.2 + 1.1,
+            vx: (Math.random() - 0.5) * 0.35,
+            alpha: Math.random() * 0.22 + 0.06
+        }));
+
+        function drawDrops() {
+            ctx.clearRect(0, 0, w, h);
+            drops.forEach(d => {
+                d.y += d.vy;
+                d.x += d.vx;
+                if (d.y > h) {
+                    d.y = -20;
+                    d.x = Math.random() * w;
+                }
+                ctx.strokeStyle = `rgba(220, 242, 255, ${d.alpha})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(d.x, d.y);
+                ctx.lineTo(d.x + d.vx * 2, d.y + d.len);
+                ctx.stroke();
+            });
+            requestAnimationFrame(drawDrops);
+        }
+        drawDrops();
+
+        // Hooks Garry's Mod (sv_loadingurl)
+        let totalFiles = 0;
+        let neededFiles = 0;
+
+        function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
+            if (mapname) document.getElementById('map-name').textContent = mapname;
+            if (gamemode) document.getElementById('gamemode-name').textContent = gamemode;
+            if (steamid) document.getElementById('player-steamid').textContent = steamid;
+        }
+
+        function SetFilesTotal(total) {
+            totalFiles = total;
+            updateBar();
+        }
+
+        function SetFilesNeeded(needed) {
+            neededFiles = needed;
+            updateBar();
+        }
+
+        function DownloadingFile(fileName) {
+            const name = fileName.split('/').pop();
+            document.getElementById('status-label').textContent = "Téléchargement : " + name;
+        }
+
+        function SetStatusChanged(status) {
+            const fr = {
+                "Retrieving server info...": "Récupération des infos du serveur...",
+                "Getting addon info for": "Vérification du Workshop...",
+                "Mounting Addons": "Montage des addons...",
+                "Workshop Complete": "Workshop prêt.",
+                "Sending client info...": "Envoi des informations...",
+                "Starting Lua...": "Démarrage des scripts..."
+            };
+            let label = status;
+            for (const [k, v] of Object.entries(fr)) {
+                if (status.includes(k)) {
+                    label = v;
+                    break;
+                }
+            }
+            document.getElementById('status-label').textContent = label;
+            if (status.includes("Sending client info")) setPct(90);
+            if (status.includes("Starting Lua")) setPct(98);
+        }
+
+        function setPct(val) {
+            const p = Math.max(0, Math.min(100, Math.round(val)));
+            document.getElementById('progress-fill').style.width = p + "%";
+            document.getElementById('progress-percent').textContent = p + "%";
+        }
+
+        function updateBar() {
+            if (totalFiles > 0) {
+                const done = Math.max(0, totalFiles - neededFiles);
+                setPct((done / totalFiles) * 85);
+                document.getElementById('files-counter').textContent = `${done} / ${totalFiles} fichiers`;
+            }
+        }
+
+        if (!navigator.userAgent.includes("Awesomium") && !navigator.userAgent.includes("GMod")) {
+            let demo = 0;
+            const t = setInterval(() => {
+                demo += 2;
+                if (demo <= 100) {
+                    setPct(demo);
+                    document.getElementById('files-counter').textContent = "Aperçu navigateur";
+                } else {
+                    clearInterval(t);
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
