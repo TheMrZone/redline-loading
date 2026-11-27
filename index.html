@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RedLine Roleplay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #f5f2eb;
+            --ink-soft: rgba(245, 242, 235, 0.80);
+            --ink-dim: rgba(245, 242, 235, 0.54);
+            --rule: rgba(245, 242, 235, 0.14);
+            --rule-strong: rgba(245, 242, 235, 0.24);
+            --card: rgba(11, 14, 20, 0.64);
+            --card-sub: rgba(18, 23, 33, 0.68);
+            --crimson: #e11d48;
+            --crimson-bright: #fb7185;
+            --crimson-soft: rgba(225, 29, 72, 0.16);
+            --crimson-glow: rgba(225, 29, 72, 0.35);
+            --gold: #eab308;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #090c11;
+            color: var(--ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Fond animé : relief multicouche, courants d'air lumineux, particules & horizon */
+        #scene-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: block;
+        }
+
+        .vignette-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 60% 45% at 15% 15%, rgba(225, 29, 72, 0.09), transparent 65%),
+                radial-gradient(ellipse 55% 45% at 85% 78%, rgba(234, 179, 8, 0.05), transparent 65%),
+                linear-gradient(180deg, rgba(7, 9, 14, 0.48) 0%, rgba(7, 9, 14, 0.10) 45%, rgba(7, 9, 14, 0.58) 100%);
+        }
+
+        /* Cadre principal */
+        .app {
+            position: relative;
+            z-index: 4;
+            width: 100%;
+            height: 100%;
+            padding: 30px 48px 26px;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 20px;
+        }
+
+        @keyframes arrive {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* En-tête */
+        .head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--rule);
+            animation: arrive 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 7px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.7px;
+            color: var(--ink-soft);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: var(--crimson-soft);
+            border: 1px solid rgba(225, 29, 72, 0.36);
+            color: #fecdd3;
+        }
+
+        .pulse-led {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--crimson);
+            box-shadow: 0 0 10px var(--crimson);
+            animation: ledBeat 2.1s ease-in-out infinite;
+        }
+
+        @keyframes ledBeat {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50%      { transform: scale(0.72); opacity: 0.38; }
+        }
+
+        .divider-dot {
+            color: var(--ink-dim);
+        }
+
+        .title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 56px;
+            font-weight: 700;
+            line-height: 0.94;
+            letter-spacing: -0.6px;
+            color: var(--ink);
+        }
+
+        .title span {
+            font-style: italic;
+            color: var(--crimson-bright);
+        }
+
+        .creator-line {
+            margin-top: 7px;
+            font-size: 13.5px;
+            color: var(--ink-soft);
+        }
+
+        .creator-line strong {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .readouts {
+            display: flex;
+            gap: 22px;
+            text-align: right;
+        }
+
+        .readout small {
+            display: block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--ink-dim);
+            margin-bottom: 3px;
+        }
+
+        .readout span {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        /* Zone centrale : présentation détaillée + repères + tips animés */
+        .grid-main {
+            display: grid;
+            grid-template-columns: 1.25fr 0.95fr 1fr;
+            gap: 22px;
+            align-items: stretch;
+            animation: arrive 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .box {
+            background: var(--card);
+            border: 1px solid var(--rule);
+            border-radius: 16px;
+            padding: 20px 24px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .box-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(245, 242, 235, 0.08);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: var(--ink-dim);
+        }
+
+        .box-top strong {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        /* Colonne 1 : Présentation & axes du projet */
+        .project-summary {
+            font-size: 14px;
+            line-height: 1.56;
+            color: var(--ink-soft);
+            margin-bottom: 14px;
+        }
+
+        .project-summary strong {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .pillars {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .pillar {
+            padding: 10px 12px;
+            border-radius: 11px;
+            background: var(--card-sub);
+            border: 1px solid rgba(245, 242, 235, 0.07);
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .pillar:hover {
+            border-color: rgba(251, 113, 133, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .pillar-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+
+        .pillar-head strong {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .pillar-head code {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            color: #fda4af;
+        }
+
+        .pillar p {
+            font-size: 11.5px;
+            line-height: 1.38;
+            color: var(--ink-dim);
+        }
+
+        /* Colonne 2 : Raccourcis & règles de base */
+        .guide-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .guide-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 11px;
+            border-radius: 10px;
+            background: var(--card-sub);
+            border: 1px solid rgba(245, 242, 235, 0.06);
+            font-size: 12.5px;
+            color: var(--ink-soft);
+        }
+
+        .key-badge {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+            color: #fecdd3;
+            background: var(--crimson-soft);
+            border: 1px solid rgba(225, 29, 72, 0.34);
+            white-space: nowrap;
+        }
+
+        .guide-note {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(245, 242, 235, 0.08);
+            font-size: 12px;
+            line-height: 1.45;
+            color: var(--ink-dim);
+        }
+
+        /* Colonne 3 : Tip animé */
+        .tip-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4px 0;
+        }
+
+        .tip-headline {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 27px;
+            font-weight: 700;
+            line-height: 1.18;
+            color: var(--ink);
+            margin-bottom: 10px;
+            transition: opacity 0.28s ease, transform 0.28s ease;
+        }
+
+        .tip-body {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--ink-soft);
+            transition: opacity 0.28s ease;
+        }
+
+        .tip-controls {
+            margin-top: 14px;
+        }
+
+        .tip-bar-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10.5px;
+            color: var(--ink-dim);
+        }
+
+        .tip-tabs {
+            display: flex;
+            gap: 5px;
+        }
+
+        .tip-tab {
+            background: transparent;
+            border: 1px solid var(--rule);
+            color: var(--ink-dim);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tip-tab:hover {
+            border-color: var(--rule-strong);
+            color: var(--ink);
+        }
+
+        .tip-tab.active {
+            border-color: var(--crimson);
+            color: #fecdd3;
+            background: var(--crimson-soft);
+        }
+
+        .sweep-track {
+            width: 100%;
+            height: 2px;
+            border-radius: 2px;
+            background: rgba(245, 242, 235, 0.12);
+            overflow: hidden;
+        }
+
+        .sweep-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--crimson);
+            box-shadow: 0 0 8px var(--crimson-glow);
+        }
+
+        /* Barre de chargement Garry's Mod */
+        .loader-dock {
+            padding-top: 14px;
+            border-top: 1px solid var(--rule);
+            animation: arrive 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .loader-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .loader-status {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .loader-right {
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+            flex-shrink: 0;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .loader-files {
+            font-size: 11px;
+            color: var(--ink-dim);
+        }
+
+        .loader-pct {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--crimson-bright);
+        }
+
+        .gauge {
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(245, 242, 235, 0.12);
+            overflow: hidden;
+        }
+
+        .gauge-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #be123c, #fb7185);
+            box-shadow: 0 0 12px var(--crimson-glow);
+            transition: width 0.25s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="scene-canvas"></canvas>
+    <div class="vignette-layer"></div>
+
+    <div class="app">
+        <header class="head">
+            <div>
+                <div class="eyebrow">
+                    <span class="status-pill"><span class="pulse-led"></span> En développement</span>
+                    <span class="divider-dot">•</span>
+                    <span>Créé en Novembre 2026</span>
+                </div>
+                <h1 class="title">Red<span>Line</span> Roleplay</h1>
+                <p class="creator-line">Créé et développé par <strong>MrZone</strong></p>
+            </div>
+
+            <div class="readouts">
+                <div class="readout">
+                    <small>Carte</small>
+                    <span id="ui-map">rp_rockford_glife_new_v1</span>
+                </div>
+                <div class="readout">
+                    <small>Mode</small>
+                    <span id="ui-mode">DarkRP</span>
+                </div>
+                <div class="readout">
+                    <small>Joueur</small>
+                    <span id="ui-player">Connexion...</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="grid-main">
+            <section class="box">
+                <div>
+                    <div class="box-top">
+                        <strong>Présentation du serveur</strong>
+                        <span>FR • Phase de tests</span>
+                    </div>
+                    <p class="project-summary">
+                        <strong>RedLine Roleplay</strong> est un projet DarkRP français lancé en <strong>novembre 2026</strong>, actuellement en développement afin de bâtir un serveur stable, vivant et centré sur la qualité des interactions.
+                    </p>
+                </div>
+
+                <div class="pillars">
+                    <div class="pillar">
+                        <div class="pillar-head">
+                            <strong>Métiers & Économie</strong>
+                            <code>RP</code>
+                        </div>
+                        <p>Activités légales et illégales équilibrées pour favoriser le jeu collectif.</p>
+                    </div>
+                    <div class="pillar">
+                        <div class="pillar-head">
+                            <strong>Armement CW 2.0</strong>
+                            <code>WEP</code>
+                        </div>
+                        <p>Prise en main posée et port visible sur le dos ou la hanche.</p>
+                    </div>
+                    <div class="pillar">
+                        <div class="pillar-head">
+                            <strong>Développement actif</strong>
+                            <code>DEV</code>
+                        </div>
+                        <p>Scripts, cartes et équilibrage affinés selon les retours en test.</p>
+                    </div>
+                    <div class="pillar">
+                        <div class="pillar-head">
+                            <strong>Cohérence des scènes</strong>
+                            <code>CITY</code>
+                        </div>
+                        <p>Des échanges suivis, crédibles et agréables pour chaque joueur.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="box">
+                <div>
+                    <div class="box-top">
+                        <strong>Commandes & Repères</strong>
+                        <span>En jeu</span>
+                    </div>
+                    <ul class="guide-list">
+                        <li class="guide-row">
+                            <span>Menu des métiers & achats</span>
+                            <span class="key-badge">F4</span>
+                        </li>
+                        <li class="guide-row">
+                            <span>Demander l'aide du staff</span>
+                            <span class="key-badge">///</span>
+                        </li>
+                        <li class="guide-row">
+                            <span>Chat hors-RP local</span>
+                            <span class="key-badge">//</span>
+                        </li>
+                        <li class="guide-row">
+                            <span>Interaction / Menu contextuel</span>
+                            <span class="key-badge">E / C</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <p class="guide-note">
+                    En phase de tests, conserve toujours une trace des éventuels bugs rencontrés pour aider à les corriger rapidement.
+                </p>
+            </section>
+
+            <section class="box">
+                <div class="box-top">
+                    <strong>Tip</strong>
+                    <span id="ui-tip-num">01 / 04</span>
+                </div>
+
+                <div class="tip-stage">
+                    <h2 class="tip-headline" id="ui-tip-title">Utilise F4 pour explorer les métiers et préparer ton départ.</h2>
+                    <p class="tip-body" id="ui-tip-desc">Vérifie les rôles disponibles, les équipements et les conditions avant de lancer une scène en ville.</p>
+                </div>
+
+                <div class="tip-controls">
+                    <div class="tip-bar-top">
+                        <span>Conseils en jeu</span>
+                        <div class="tip-tabs" id="ui-tip-tabs">
+                            <button type="button" class="tip-tab active" data-i="0">1</button>
+                            <button type="button" class="tip-tab" data-i="1">2</button>
+                            <button type="button" class="tip-tab" data-i="2">3</button>
+                            <button type="button" class="tip-tab" data-i="3">4</button>
+                        </div>
+                    </div>
+                    <div class="sweep-track">
+                        <div class="sweep-fill" id="ui-tip-sweep"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="loader-dock">
+            <div class="loader-row">
+                <span class="loader-status" id="ui-status">Connexion au serveur...</span>
+                <div class="loader-right">
+                    <span class="loader-files" id="ui-files">Préparation...</span>
+                    <span class="loader-pct" id="ui-pct">0%</span>
+                </div>
+            </div>
+            <div class="gauge">
+                <div class="gauge-fill" id="ui-gauge"></div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        /* =========================================================
+           SCÈNE ANIMÉE : VAGUES LUMINEUSES, BRUME EN MOUVEMENT,
+           PARTICULES FLOTTANTES ET CRÊTES EN PARALLAXE
+           ========================================================= */
+        const canvas = document.getElementById('scene-canvas');
+        const ctx = canvas.getContext('2d');
+        let w = 0;
+        let h = 0;
+
+        function resizeScene() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeScene);
+        resizeScene();
+
+        const mistBands = Array.from({ length: 14 }, (_, idx) => ({
+            x: Math.random(),
+            y: 0.22 + (idx % 5) * 0.13 + (Math.random() - 0.5) * 0.04,
+            rx: 0.20 + Math.random() * 0.24,
+            ry: 0.035 + Math.random() * 0.04,
+            vx: (Math.random() * 0.00006 + 0.000025) * (idx % 2 === 0 ? 1 : -1),
+            alpha: 0.03 + Math.random() * 0.04
+        }));
+
+        const motes = Array.from({ length: 68 }, () => ({
+            x: Math.random(),
+            y: Math.random(),
+            r: Math.random() * 1.7 + 0.45,
+            vx: (Math.random() - 0.5) * 0.00018,
+            vy: -(Math.random() * 0.00022 + 0.00006),
+            phase: Math.random() * Math.PI * 2
+        }));
+
+        function drawFrame(now) {
+            const t = now * 0.001;
+            ctx.clearRect(0, 0, w, h);
+
+            // Ciel profond nuancé
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+            bgGrad.addColorStop(0, '#090c12');
+            bgGrad.addColorStop(0.5, '#121824');
+            bgGrad.addColorStop(0.8, '#191722');
+            bgGrad.addColorStop(1, '#070a0f');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Lueur d'horizon animée
+            const glowX = w * (0.5 + Math.sin(t * 0.22) * 0.15);
+            const glowY = h * (0.62 + Math.cos(t * 0.28) * 0.035);
+            const horizonGlow = ctx.createRadialGradient(glowX, glowY, 15, glowX, glowY, w * 0.58);
+            horizonGlow.addColorStop(0, 'rgba(225, 29, 72, 0.13)');
+            horizonGlow.addColorStop(0.45, 'rgba(234, 179, 8, 0.05)');
+            horizonGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = horizonGlow;
+            ctx.fillRect(0, 0, w, h);
+
+            // Rubans lumineux qui ondulent en continu
+            for (let lane = 0; lane < 5; lane++) {
+                ctx.beginPath();
+                const baseY = h * (0.28 + lane * 0.12);
+                for (let x = 0; x <= w + 20; x += 20) {
+                    const u = x / w;
+                    const y = baseY
+                        + Math.sin(u * 4.5 + t * (0.6 + lane * 0.14) + lane) * 20
+                        + Math.cos(u * 2.4 - t * 0.35 + lane * 0.7) * 9;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = lane === 1
+                    ? 'rgba(251, 113, 133, 0.055)'
+                    : `rgba(245, 242, 235, ${0.036 - lane * 0.005})`;
+                ctx.lineWidth = lane === 1 ? 1.5 : 1.1;
+                ctx.stroke();
+            }
+
+            // Brume dérivante
+            mistBands.forEach(b => {
+                b.x += b.vx;
+                if (b.x > 1.25) b.x = -0.25;
+                if (b.x < -0.25) b.x = 1.25;
+
+                const cx = b.x * w;
+                const cy = b.y * h + Math.sin(t * 0.5 + b.x * 5) * 7;
+                const rx = b.rx * w;
+                const ry = b.ry * h;
+
+                const grad = ctx.createRadialGradient(cx, cy, ry * 0.1, cx, cy, rx);
+                grad.addColorStop(0, `rgba(226, 232, 240, ${b.alpha})`);
+                grad.addColorStop(1, 'rgba(226, 232, 240, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Particules flottantes
+            motes.forEach(m => {
+                m.x += m.vx + Math.sin(t * 0.7 + m.phase) * 0.00008;
+                m.y += m.vy;
+                m.phase += 0.025;
+                if (m.y < -0.04) {
+                    m.y = 1.04;
+                    m.x = Math.random();
+                }
+                if (m.x < -0.04) m.x = 1.04;
+                if (m.x > 1.04) m.x = -0.04;
+
+                const alpha = 0.14 + (Math.sin(m.phase) + 1) * 0.16;
+                ctx.beginPath();
+                ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(245, 242, 235, ${alpha})`;
+                ctx.fill();
+            });
+
+            // Relief arrière et avant-plan en parallaxe légère
+            const shiftFar = Math.sin(t * 0.2) * 10;
+            ctx.fillStyle = '#0c1018';
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.78);
+            ctx.lineTo(w * 0.18 + shiftFar, h * 0.65);
+            ctx.lineTo(w * 0.36 + shiftFar, h * 0.73);
+            ctx.lineTo(w * 0.56 + shiftFar, h * 0.61);
+            ctx.lineTo(w * 0.78 + shiftFar, h * 0.71);
+            ctx.lineTo(w, h * 0.66);
+            ctx.lineTo(w, h);
+            ctx.lineTo(0, h);
+            ctx.closePath();
+            ctx.fill();
+
+            const shiftNear = Math.cos(t * 0.25) * 16;
+            ctx.fillStyle = '#080b10';
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.85);
+            ctx.lineTo(w * 0.28 + shiftNear, h * 0.79);
+            ctx.lineTo(w * 0.62 + shiftNear, h * 0.84);
+            ctx.lineTo(w * 0.88 + shiftNear, h * 0.78);
+            ctx.lineTo(w, h * 0.83);
+            ctx.lineTo(w, h);
+            ctx.lineTo(0, h);
+            ctx.closePath();
+            ctx.fill();
+
+            requestAnimationFrame(drawFrame);
+        }
+        requestAnimationFrame(drawFrame);
+
+        /* =========================================================
+           ROTATION DES TIPS AVEC ONGLETS & BARRE TEMPORELLE
+           ========================================================= */
+        const tips = [
+            {
+                title: "Utilise F4 pour explorer les métiers et préparer ton départ.",
+                desc: "Vérifie les rôles disponibles, les équipements et les conditions avant de lancer une scène en ville."
+            },
+            {
+                title: "Tape /// suivi de ton message pour solliciter le staff.",
+                desc: "Garde le chat principal pour le roleplay et utilise /// uniquement si tu as besoin d'aide ou d'un souci."
+            },
+            {
+                title: "Privilégie l'échange et la mise en scène avec les autres joueurs.",
+                desc: "Une discussion, un commerce ou un imprévu créent souvent de meilleurs moments qu'un farm isolé."
+            },
+            {
+                title: "Le serveur est en développement : tes retours font avancer le projet.",
+                desc: "Si tu remarques un bug, un réglage à affiner ou une amélioration utile, fais-le remonter à MrZone."
+            }
+        ];
+
+        const DURATION = 7000;
+        let tipIndex = 0;
+        let tipStartTime = performance.now();
+
+        const tipTitleEl = document.getElementById('ui-tip-title');
+        const tipDescEl = document.getElementById('ui-tip-desc');
+        const tipNumEl = document.getElementById('ui-tip-num');
+        const tipSweepEl = document.getElementById('ui-tip-sweep');
+        const tipTabs = document.querySelectorAll('.tip-tab');
+
+        function setTip(idx) {
+            tipIndex = (idx + tips.length) % tips.length;
+            tipTitleEl.style.opacity = '0';
+            tipTitleEl.style.transform = 'translateY(6px)';
+            tipDescEl.style.opacity = '0';
+
+            setTimeout(() => {
+                const current = tips[tipIndex];
+                tipTitleEl.textContent = current.title;
+                tipDescEl.textContent = current.desc;
+                tipNumEl.textContent = `0${tipIndex + 1} / 0${tips.length}`;
+                tipTabs.forEach((tab, i) => tab.classList.toggle('active', i === tipIndex));
+
+                tipTitleEl.style.opacity = '1';
+                tipTitleEl.style.transform = 'translateY(0)';
+                tipDescEl.style.opacity = '1';
+            }, 210);
+
+            tipStartTime = performance.now();
+        }
+
+        tipTabs.forEach(tab => {
+            tab.addEventListener('click', () => setTip(Number(tab.dataset.i)));
+        });
+
+        function stepTipBar(now) {
+            const elapsed = now - tipStartTime;
+            const pct = Math.min(100, (elapsed / DURATION) * 100);
+            tipSweepEl.style.width = pct + "%";
+            if (elapsed >= DURATION) {
+                setTip(tipIndex + 1);
+            }
+            requestAnimationFrame(stepTipBar);
+        }
+        requestAnimationFrame(stepTipBar);
+
+        /* =========================================================
+           HOOKS GARRY'S MOD (sv_loadingurl)
+           ========================================================= */
+        let totalCount = 0;
+        let neededCount = 0;
+
+        function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
+            if (mapname) document.getElementById('ui-map').textContent = mapname;
+            if (gamemode) document.getElementById('ui-mode').textContent = gamemode;
+            if (steamid) document.getElementById('ui-player').textContent = steamid;
+        }
+
+        function SetFilesTotal(total) {
+            totalCount = total;
+            syncGauge();
+        }
+
+        function SetFilesNeeded(needed) {
+            neededCount = needed;
+            syncGauge();
+        }
+
+        function DownloadingFile(fileName) {
+            const clean = fileName.split('/').pop();
+            document.getElementById('ui-status').textContent = "Téléchargement : " + clean;
+        }
+
+        function SetStatusChanged(status) {
+            const fr = {
+                "Retrieving server info...": "Récupération des infos du serveur...",
+                "Getting addon info for": "Vérification du Workshop...",
+                "Mounting Addons": "Montage des addons...",
+                "Workshop Complete": "Workshop prêt.",
+                "Sending client info...": "Envoi des informations...",
+                "Starting Lua...": "Démarrage des scripts..."
+            };
+            let label = status;
+            for (const [en, val] of Object.entries(fr)) {
+                if (status.includes(en)) {
+                    label = val;
+                    break;
+                }
+            }
+            document.getElementById('ui-status').textContent = label;
+            if (status.includes("Sending client info")) setGaugePct(90);
+            if (status.includes("Starting Lua")) setGaugePct(98);
+        }
+
+        function setGaugePct(val) {
+            const p = Math.max(0, Math.min(100, Math.round(val)));
+            document.getElementById('ui-gauge').style.width = p + "%";
+            document.getElementById('ui-pct').textContent = p + "%";
+        }
+
+        function syncGauge() {
+            if (totalCount > 0) {
+                const done = Math.max(0, totalCount - neededCount);
+                setGaugePct((done / totalCount) * 85);
+                document.getElementById('ui-files').textContent = `${done} / ${totalCount} fichiers`;
+            }
+        }
+
+        if (!navigator.userAgent.includes("Awesomium") && !navigator.userAgent.includes("GMod")) {
+            let p = 0;
+            const timer = setInterval(() => {
+                p += 2;
+                if (p <= 100) {
+                    setGaugePct(p);
+                    document.getElementById('ui-files').textContent = "Aperçu navigateur";
+                } else {
+                    clearInterval(timer);
+                }
+            }, 110);
+        }
+    </script>
+</body>
+</html>
