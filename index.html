@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RedLine Roleplay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #e11d48;
+            --red-soft: rgba(225, 29, 72, 0.24);
+            --ink: #f8fafc;
+            --ink-soft: rgba(248, 250, 252, 0.78);
+            --ink-dim: rgba(248, 250, 252, 0.54);
+            --surface: rgba(9, 14, 21, 0.34);
+            --surface-strong: rgba(9, 14, 21, 0.48);
+            --line: rgba(255, 255, 255, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #060d14;
+            color: var(--ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Fond cascade d'eau original & détaillé */
+        #cascade-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: block;
+        }
+
+        /* Léger encadrement naturel pour garder la cascade bien lisible */
+        .frame-veil {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg,
+                    rgba(5, 9, 15, 0.58) 0%,
+                    rgba(5, 9, 15, 0.04) 27%,
+                    rgba(5, 9, 15, 0.05) 73%,
+                    rgba(5, 9, 15, 0.68) 100%
+                );
+        }
+
+        /* Disposition générale */
+        .stage {
+            position: relative;
+            z-index: 4;
+            width: 100%;
+            height: 100%;
+            padding: 34px 48px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @keyframes riseIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* En-tête serveur */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            animation: riseIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: var(--ink-soft);
+            background: var(--surface);
+            border: 1px solid var(--line);
+            backdrop-filter: blur(8px);
+        }
+
+        .status-led {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--red);
+            box-shadow: 0 0 12px var(--red);
+            animation: ledPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes ledPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50%      { transform: scale(0.75); opacity: 0.45; }
+        }
+
+        .brand-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 46px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            line-height: 1;
+            text-transform: uppercase;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+        }
+
+        .brand-title em {
+            font-style: normal;
+            color: #ff3b5c;
+        }
+
+        .brand-meta {
+            margin-top: 7px;
+            font-size: 14px;
+            color: var(--ink-soft);
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+        }
+
+        .brand-meta strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Métadonnées serveur à droite */
+        .specs {
+            display: flex;
+            gap: 12px;
+        }
+
+        .spec-box {
+            padding: 10px 16px;
+            border-radius: 12px;
+            min-width: 132px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            backdrop-filter: blur(8px);
+        }
+
+        .spec-box small {
+            display: block;
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--ink-dim);
+        }
+
+        .spec-box span {
+            display: block;
+            margin-top: 2px;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        /* Zone centrale aérée : gauche infos serveur, droite tips rotatifs */
+        .mid-band {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 28px;
+            margin: auto 0 18px;
+        }
+
+        .card {
+            width: 395px;
+            max-width: 100%;
+            padding: 20px 24px;
+            border-radius: 16px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+            animation: riseIn 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .card-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            background: #ff3b5c;
+        }
+
+        .server-info-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            font-size: 13.5px;
+            line-height: 1.45;
+            color: var(--ink-soft);
+        }
+
+        .server-info-list li strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Carte Tips */
+        .tip-card {
+            min-height: 128px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .tip-kicker {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fda4af;
+            margin-bottom: 6px;
+        }
+
+        .tip-copy {
+            font-size: 14.5px;
+            line-height: 1.5;
+            color: #ffffff;
+            transition: opacity 0.3s ease;
+        }
+
+        .tip-foot {
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--ink-dim);
+        }
+
+        .tip-steps {
+            display: flex;
+            gap: 6px;
+        }
+
+        .tip-steps i {
+            display: block;
+            width: 14px;
+            height: 3px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.22);
+            transition: all 0.3s ease;
+        }
+
+        .tip-steps i.active {
+            width: 26px;
+            background: #ff3b5c;
+        }
+
+        /* Barre de chargement GMod */
+        .progress-dock {
+            padding: 15px 22px;
+            border-radius: 14px;
+            background: var(--surface-strong);
+            border: 1px solid var(--line);
+            backdrop-filter: blur(10px);
+            animation: riseIn 1.02s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .progress-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 9px;
+        }
+
+        .progress-status {
+            font-size: 13.5px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .progress-stats {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .progress-files {
+            font-size: 12px;
+            color: var(--ink-dim);
+        }
+
+        .progress-pct {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fda4af;
+        }
+
+        .meter {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 6%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #be123c, #fb7185);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="cascade-canvas"></canvas>
+    <div class="frame-veil"></div>
+
+    <div class="stage">
+        <header class="topbar">
+            <div>
+                <div class="badges">
+                    <span class="badge"><span class="status-led"></span> En développement</span>
+                    <span class="badge">Créé en Novembre 2026</span>
+                </div>
+                <h1 class="brand-title">Red<em>Line</em> Roleplay</h1>
+                <p class="brand-meta">Créé et développé par <strong>MrZone</strong></p>
+            </div>
+
+            <div class="specs">
+                <div class="spec-box">
+                    <small>Carte</small>
+                    <span id="map-label">rp_rockford_glife_new_v1</span>
+                </div>
+                <div class="spec-box">
+                    <small>Mode</small>
+                    <span id="mode-label">DarkRP</span>
+                </div>
+                <div class="spec-box">
+                    <small>Joueur</small>
+                    <span id="player-label">Connexion...</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="mid-band">
+            <section class="card">
+                <h2 class="card-title">Infos serveur</h2>
+                <ul class="server-info-list">
+                    <li><strong>RedLine Roleplay :</strong> Projet français lancé en novembre 2026, actuellement en développement et en phase de tests.</li>
+                    <li><strong>Gameplay :</strong> Métiers variés, économie équilibrée et armes CW 2.0 avec port visible dans le dos.</li>
+                    <li><strong>Expérience :</strong> Des scènes roleplay suivies dans un cadre propre et fluide.</li>
+                </ul>
+            </section>
+
+            <section class="card tip-card">
+                <div>
+                    <div class="tip-kicker">Tip</div>
+                    <p class="tip-copy" id="tip-copy">Appuie sur F4 en jeu pour découvrir les métiers disponibles et gérer tes achats.</p>
+                </div>
+                <div class="tip-foot">
+                    <span>Astuces en jeu</span>
+                    <div class="tip-steps" id="tip-steps">
+                        <i class="active"></i>
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="progress-dock">
+            <div class="progress-head">
+                <span class="progress-status" id="status-text">Connexion au serveur...</span>
+                <div class="progress-stats">
+                    <span class="progress-files" id="files-text">Préparation...</span>
+                    <span class="progress-pct" id="pct-text">0%</span>
+                </div>
+            </div>
+            <div class="meter">
+                <div class="meter-fill" id="meter-fill"></div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        /* =========================================================
+           CASCADE D'EAU ORIGINALE : VALLÉE, ROCHERS, RIDEAUX D'EAU,
+           ÉCUME, REFLETS AQUATIQUES ET BRUME MONTANTE
+           ========================================================= */
+        const canvas = document.getElementById('cascade-canvas');
+        const ctx = canvas.getContext('2d');
+        let w = 0;
+        let h = 0;
+
+        function resizeCanvas() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const streams = Array.from({ length: 165 }, () => ({
+            pos: Math.random(),
+            y: Math.random(),
+            speed: Math.random() * 0.0095 + 0.006,
+            len: Math.random() * 75 + 28,
+            thick: Math.random() * 2.4 + 0.7,
+            opacity: Math.random() * 0.34 + 0.09
+        }));
+
+        const mist = Array.from({ length: 110 }, () => ({
+            x: 0.5,
+            y: 0.78,
+            radius: Math.random() * 2.8 + 0.8,
+            vx: (Math.random() - 0.5) * 0.0022,
+            vy: -(Math.random() * 0.0026 + 0.0008),
+            life: Math.random(),
+            alpha: Math.random() * 0.42 + 0.14
+        }));
+
+        function resetMist(m) {
+            m.x = 0.5 + (Math.random() - 0.5) * 0.24;
+            m.y = 0.74 + Math.random() * 0.12;
+            m.vx = (Math.random() - 0.5) * 0.0022;
+            m.vy = -(Math.random() * 0.0026 + 0.0008);
+            m.life = 0;
+        }
+        mist.forEach(resetMist);
+
+        function renderCascade(now) {
+            const t = now * 0.001;
+            ctx.clearRect(0, 0, w, h);
+
+            // Ciel frais & atmosphère brumeuse
+            const sky = ctx.createLinearGradient(0, 0, 0, h);
+            sky.addColorStop(0, '#0b1926');
+            sky.addColorStop(0.38, '#153247');
+            sky.addColorStop(0.72, '#0f2534');
+            sky.addColorStop(1, '#061017');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, w, h);
+
+            // Rayon lumineux doux filtrant à travers la vallée
+            const sunbeam = ctx.createRadialGradient(
+                w * 0.52 + Math.cos(t * 0.22) * 32,
+                h * 0.21,
+                15,
+                w * 0.51,
+                h * 0.25,
+                w * 0.58
+            );
+            sunbeam.addColorStop(0, 'rgba(186, 230, 253, 0.22)');
+            sunbeam.addColorStop(0.55, 'rgba(56, 189, 248, 0.06)');
+            sunbeam.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = sunbeam;
+            ctx.fillRect(0, 0, w, h);
+
+            // Crêtes montagneuses lointaines
+            ctx.fillStyle = '#0d1d29';
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.52);
+            ctx.lineTo(w * 0.15, h * 0.28);
+            ctx.lineTo(w * 0.34, h * 0.43);
+            ctx.lineTo(w * 0.5, h * 0.17);
+            ctx.lineTo(w * 0.69, h * 0.39);
+            ctx.lineTo(w * 0.86, h * 0.25);
+            ctx.lineTo(w, h * 0.46);
+            ctx.lineTo(w, h);
+            ctx.lineTo(0, h);
+            ctx.closePath();
+            ctx.fill();
+
+            // Chute d'eau centrale
+            const topY = h * 0.22;
+            const botY = h * 0.78;
+            const cx = w * 0.5;
+            const topHalf = w * 0.052;
+            const botHalf = w * 0.128;
+
+            const fallFill = ctx.createLinearGradient(0, topY, 0, botY);
+            fallFill.addColorStop(0, 'rgba(224, 242, 254, 0.72)');
+            fallFill.addColorStop(0.55, 'rgba(186, 230, 253, 0.84)');
+            fallFill.addColorStop(1, 'rgba(240, 249, 255, 0.94)');
+
+            ctx.fillStyle = fallFill;
+            ctx.beginPath();
+            ctx.moveTo(cx - topHalf, topY);
+            ctx.lineTo(cx + topHalf, topY);
+            ctx.lineTo(cx + botHalf, botY);
+            ctx.lineTo(cx - botHalf, botY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Rideaux d'eau qui descendent
+            streams.forEach(s => {
+                s.y += s.speed;
+                if (s.y > 1.05) {
+                    s.y = -0.05;
+                    s.pos = Math.random();
+                }
+                const ratio = Math.max(0, Math.min(1, s.y));
+                const spread = topHalf + (botHalf - topHalf) * ratio;
+                const x = cx + (s.pos - 0.5) * 2 * spread + Math.sin(t * 2.2 + s.pos * 12) * 1.5;
+                const y = topY + ratio * (botY - topY);
+
+                ctx.strokeStyle = `rgba(255, 255, 255, ${s.opacity})`;
+                ctx.lineWidth = s.thick;
+                ctx.beginPath();
+                ctx.moveTo(x, y - s.len * 0.45);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            });
+
+            // Bassin naturel et reflets d'eau
+            const basin = ctx.createLinearGradient(0, botY - 12, 0, h);
+            basin.addColorStop(0, 'rgba(125, 211, 252, 0.36)');
+            basin.addColorStop(0.35, 'rgba(14, 116, 144, 0.46)');
+            basin.addColorStop(1, 'rgba(5, 20, 30, 0.88)');
+            ctx.fillStyle = basin;
+            ctx.fillRect(0, botY - 10, w, h - botY + 10);
+
+            for (let ring = 0; ring < 7; ring++) {
+                const ry = botY + 14 + ring * 23;
+                const rx = 58 + ring * 36 + Math.sin(t * 1.7 + ring * 0.9) * 13;
+                ctx.strokeStyle = `rgba(224, 242, 254, ${0.24 - ring * 0.03})`;
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.ellipse(cx, ry, rx, 5 + ring * 1.3, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Parois rocheuses de chaque côté
+            ctx.fillStyle = '#081117';
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.34);
+            ctx.lineTo(w * 0.21, h * 0.47);
+            ctx.lineTo(w * 0.38, h * 0.76);
+            ctx.lineTo(w * 0.33, h);
+            ctx.lineTo(0, h);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#0a141c';
+            ctx.beginPath();
+            ctx.moveTo(w, h * 0.31);
+            ctx.lineTo(w * 0.79, h * 0.45);
+            ctx.lineTo(w * 0.62, h * 0.76);
+            ctx.lineTo(w * 0.68, h);
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fill();
+
+            // Brume et fines gouttelettes d'écume
+            mist.forEach(m => {
+                m.x += m.vx + Math.sin(t * 1.4 + m.y * 9) * 0.00045;
+                m.y += m.vy;
+                m.life += 0.008;
+                if (m.y < 0.46 || m.life > 1) {
+                    resetMist(m);
+                }
+                const fade = Math.sin(m.life * Math.PI);
+                ctx.beginPath();
+                ctx.arc(m.x * w, m.y * h, m.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(240, 249, 255, ${m.alpha * fade})`;
+                ctx.fill();
+            });
+
+            requestAnimationFrame(renderCascade);
+        }
+        requestAnimationFrame(renderCascade);
+
+        /* =========================================================
+           TIPS ROTATIFS
+           ========================================================= */
+        const tips = [
+            "Appuie sur F4 en jeu pour découvrir les métiers disponibles et gérer tes achats.",
+            "Tape /// suivi de ton message dans le chat si tu as besoin d'aide d'un membre du staff.",
+            "Prends le temps d'explorer la ville et d'échanger avec les autres joueurs pour lancer de bonnes scènes.",
+            "Le serveur étant en développement, n'hésite pas à signaler tout bug ou idée à MrZone."
+        ];
+        let currentTip = 0;
+        const tipCopy = document.getElementById('tip-copy');
+        const tipSteps = document.querySelectorAll('#tip-steps i');
+
+        setInterval(() => {
+            tipCopy.style.opacity = '0';
+            setTimeout(() => {
+                currentTip = (currentTip + 1) % tips.length;
+                tipCopy.textContent = tips[currentTip];
+                tipSteps.forEach((step, idx) => step.classList.toggle('active', idx === currentTip));
+                tipCopy.style.opacity = '1';
+            }, 280);
+        }, 6500);
+
+        /* =========================================================
+           HOOKS GARRY'S MOD (sv_loadingurl)
+           ========================================================= */
+        let totalCount = 0;
+        let neededCount = 0;
+
+        function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
+            if (mapname) document.getElementById('map-label').textContent = mapname;
+            if (gamemode) document.getElementById('mode-label').textContent = gamemode;
+            if (steamid) document.getElementById('player-label').textContent = steamid;
+        }
+
+        function SetFilesTotal(total) {
+            totalCount = total;
+            refreshMeter();
+        }
+
+        function SetFilesNeeded(needed) {
+            neededCount = needed;
+            refreshMeter();
+        }
+
+        function DownloadingFile(fileName) {
+            const file = fileName.split('/').pop();
+            document.getElementById('status-text').textContent = "Téléchargement : " + file;
+        }
+
+        function SetStatusChanged(status) {
+            const labels = {
+                "Retrieving server info...": "Récupération des infos du serveur...",
+                "Getting addon info for": "Vérification du Workshop...",
+                "Mounting Addons": "Montage des addons...",
+                "Workshop Complete": "Workshop prêt.",
+                "Sending client info...": "Envoi des informations...",
+                "Starting Lua...": "Démarrage des scripts..."
+            };
+            let out = status;
+            for (const [en, fr] of Object.entries(labels)) {
+                if (status.includes(en)) {
+                    out = fr;
+                    break;
+                }
+            }
+            document.getElementById('status-text').textContent = out;
+            if (status.includes("Sending client info")) setMeter(90);
+            if (status.includes("Starting Lua")) setMeter(98);
+        }
+
+        function setMeter(value) {
+            const clamped = Math.max(0, Math.min(100, Math.round(value)));
+            document.getElementById('meter-fill').style.width = clamped + "%";
+            document.getElementById('pct-text').textContent = clamped + "%";
+        }
+
+        function refreshMeter() {
+            if (totalCount > 0) {
+                const done = Math.max(0, totalCount - neededCount);
+                setMeter((done / totalCount) * 85);
+                document.getElementById('files-text').textContent = `${done} / ${totalCount} fichiers`;
+            }
+        }
+
+        if (!navigator.userAgent.includes("Awesomium") && !navigator.userAgent.includes("GMod")) {
+            let demoPct = 0;
+            const timer = setInterval(() => {
+                demoPct += 2;
+                if (demoPct <= 100) {
+                    setMeter(demoPct);
+                    document.getElementById('files-text').textContent = "Aperçu navigateur";
+                } else {
+                    clearInterval(timer);
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
