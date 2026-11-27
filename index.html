@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RedLine Roleplay - Chargement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red-primary: #e62e2e;
+            --red-glow: rgba(230, 46, 46, 0.55);
+            --bg-dark: #0a0b0e;
+            --glass-bg: rgba(15, 17, 23, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            position: relative;
+        }
+
+        /* Arrière-plan dynamique avec effet Ken Burns */
+        .bg-container {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .bg-slide {
+            position: absolute;
+            inset: -5%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transform: scale(1.02);
+            transition: opacity 2s ease-in-out;
+            animation: kenBurns 24s ease-in-out infinite alternate;
+            filter: brightness(0.55) contrast(1.08);
+        }
+
+        .bg-slide.active {
+            opacity: 1;
+        }
+
+        /* Images atmosphériques RP urbain / nuit / police / néon */
+        .bg-slide:nth-child(1) {
+            background-image: url('https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1920&q=85');
+        }
+        .bg-slide:nth-child(2) {
+            background-image: url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1920&q=85');
+        }
+        .bg-slide:nth-child(3) {
+            background-image: url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1920&q=85');
+        }
+
+        @keyframes kenBurns {
+            0% { transform: scale(1.02) translate(0, 0); }
+            100% { transform: scale(1.1) translate(-1.5%, -1%); }
+        }
+
+        /* Vignette et dégradés cinématiques */
+        .overlay-vignette {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            background:
+                radial-gradient(circle at 75% 25%, rgba(230, 46, 46, 0.14), transparent 50%),
+                radial-gradient(circle at center, transparent 35%, rgba(6, 7, 10, 0.88) 100%),
+                linear-gradient(180deg, rgba(8, 9, 13, 0.65) 0%, rgba(8, 9, 13, 0.25) 45%, rgba(8, 9, 13, 0.92) 100%);
+        }
+
+        /* Particules subtiles */
+        #particles {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* Conteneur principal */
+        .main-wrapper {
+            position: relative;
+            z-index: 4;
+            width: 100%;
+            height: 100%;
+            padding: 44px 56px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Barre supérieure : Identité serveur & Infos live */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .brand-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .server-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 6px 14px;
+            background: rgba(230, 46, 46, 0.16);
+            border: 1px solid rgba(230, 46, 46, 0.42);
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #ff6b6b;
+            backdrop-filter: blur(10px);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--red-primary);
+            box-shadow: 0 0 10px var(--red-primary);
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        .server-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 52px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            line-height: 1;
+            text-transform: uppercase;
+            text-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
+        }
+
+        .server-title span {
+            color: var(--red-primary);
+            text-shadow: 0 0 28px var(--red-glow);
+        }
+
+        .server-subtitle {
+            font-size: 15px;
+            color: var(--text-muted);
+            font-weight: 400;
+            letter-spacing: 0.3px;
+        }
+
+        .server-subtitle strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Pilules d'informations serveur (Carte, Slots, Gamemode) */
+        .server-meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .meta-pill {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(14px);
+            padding: 12px 18px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 130px;
+        }
+
+        .meta-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .meta-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        /* Section centrale : Cartes Règles, Nouveautés & Équipe */
+        .center-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            margin: auto 0;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 26px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--red-primary), transparent);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(230, 46, 46, 0.16);
+            border: 1px solid rgba(230, 46, 46, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--red-primary);
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .card-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .info-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .info-list li {
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #d1d5db;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .info-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--red-primary);
+        }
+
+        .info-list li strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Carte Profil Joueur & Crédits */
+        .player-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .player-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--red-primary), #7f1d1d);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 18px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .player-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .player-welcome {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .player-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .player-steamid {
+            font-size: 11.5px;
+            color: #ff7b7b;
+            font-family: monospace;
+        }
+
+        .credits-banner {
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(230, 46, 46, 0.1);
+            border: 1px solid rgba(230, 46, 46, 0.25);
+            font-size: 13px;
+            color: #e5e7eb;
+            line-height: 1.45;
+        }
+
+        .credits-banner strong {
+            color: #ff6b6b;
+        }
+
+        /* Barre inférieure : Progression GMod + Astuce dynamique */
+        .bottom-section {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .tip-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+
+        .tip-text span {
+            color: var(--red-primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11.5px;
+            letter-spacing: 1px;
+            margin-right: 8px;
+        }
+
+        .progress-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(16px);
+            border-radius: 14px;
+            padding: 18px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: #f3f4f6;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .spinner {
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: var(--red-primary);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .progress-percent {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--red-primary);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 12%;
+            background: linear-gradient(90deg, #b91c1c, var(--red-primary), #ff5c5c);
+            border-radius: 999px;
+            box-shadow: 0 0 18px var(--red-glow);
+            transition: width 0.35s ease;
+        }
+
+        .files-counter {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Arrière-plan cinématique -->
+    <div class="bg-container">
+        <div class="bg-slide active"></div>
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+    </div>
+    <div class="overlay-vignette"></div>
+    <canvas id="particles"></canvas>
+
+    <!-- Interface principale -->
+    <div class="main-wrapper">
+
+        <!-- En-tête -->
+        <header class="top-bar">
+            <div class="brand-box">
+                <div class="server-badge">
+                    <span class="pulse-dot"></span>
+                    Serveur Français • DarkRP
+                </div>
+                <h1 class="server-title">RED<span>LINE</span> ROLEPLAY</h1>
+                <p class="server-subtitle">Une expérience RP fluide, immersive et équilibrée — <strong>Créé et développé par MrZone</strong></p>
+            </div>
+
+            <div class="server-meta">
+                <div class="meta-pill">
+                    <span class="meta-label">Carte actuelle</span>
+                    <span class="meta-value" id="map-name">rp_rockford_glife_new_v1</span>
+                </div>
+                <div class="meta-pill">
+                    <span class="meta-label">Mode de jeu</span>
+                    <span class="meta-value" id="gamemode-name">DarkRP</span>
+                </div>
+                <div class="meta-pill">
+                    <span class="meta-label">Capacité</span>
+                    <span class="meta-value" id="max-players">32 Joueurs</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Cartes d'informations -->
+        <section class="center-grid">
+            <!-- Carte 1 : Règles essentielles -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <div class="card-icon">01</div>
+                    <h2 class="card-title">Règles Essentielles</h2>
+                </div>
+                <ul class="info-list">
+                    <li><strong>Fair-play & Cohérence :</strong> Jouez votre rôle de manière crédible et privilégiez toujours la scène RP avant le gunfight.</li>
+                    <li><strong>No FreeKill / FreePunch :</strong> Toute action violente doit avoir une raison RP valable et engagée.</li>
+                    <li><strong>Respect & NLR :</strong> Le respect envers les joueurs et le staff est obligatoire. Oubliez votre vie précédente après une mort.</li>
+                    <li><strong>PainRP & FearRP :</strong> Craignez pour votre vie lorsque vous êtes braqué et jouez vos blessures.</li>
+                </ul>
+            </div>
+
+            <!-- Carte 2 : Contenu & Métiers -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <div class="card-icon">02</div>
+                    <h2 class="card-title">Sur RedLine RP</h2>
+                </div>
+                <ul class="info-list">
+                    <li><strong>Métiers variés :</strong> Forces de l'ordre, Gouvernement, Secours, Commerçants et activités illégales équilibrées.</li>
+                    <li><strong>Arsenal CW 2.0 :</strong> Armes personnalisables avec visibilité dans le dos pour un réalisme maximal.</li>
+                    <li><strong>Économie pensée :</strong> Salaires, reventes et entreprises conçus pour récompenser l'investissement en jeu.</li>
+                    <li><strong>Staff à l'écoute :</strong> Une modération réactive et impartiale pour garantir la qualité de vos scènes.</li>
+                </ul>
+            </div>
+
+            <!-- Carte 3 : Joueur & Crédits -->
+            <div class="glass-card">
+                <div class="card-header">
+                    <div class="card-icon">03</div>
+                    <h2 class="card-title">Connexion & Crédits</h2>
+                </div>
+                <div class="player-box">
+                    <div class="player-avatar" id="player-initial">RL</div>
+                    <div class="player-details">
+                        <span class="player-welcome">Bienvenue en ville,</span>
+                        <span class="player-name" id="player-name">Citoyen de RedLine</span>
+                        <span class="player-steamid" id="player-steamid">Connexion à Steam en cours...</span>
+                    </div>
+                </div>
+                <div class="credits-banner">
+                    <strong>Serveur RedLine Roleplay</strong><br>
+                    Créé et développé par <strong>MrZone</strong>.<br>
+                    Bon jeu et belles scènes à tous sur le serveur !
+                </div>
+            </div>
+        </section>
+
+        <!-- Barre de progression GMod -->
+        <footer class="bottom-section">
+            <div class="tip-bar">
+                <div class="tip-text" id="tip-display">
+                    <span>Astuce</span> Appuyez sur F4 en jeu pour choisir votre métier et accéder à la boutique RP.
+                </div>
+                <div class="files-counter" id="files-counter">Préparation des ressources...</div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-header">
+                    <div class="status-text">
+                        <div class="spinner"></div>
+                        <span id="status-label">Connexion au serveur RedLine Roleplay...</span>
+                    </div>
+                    <div class="progress-percent" id="progress-percent">0%</div>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // Rotation fluide des arrière-plans
+        const slides = document.querySelectorAll('.bg-slide');
+        let currentSlide = 0;
+        setInterval(() => {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }, 8000);
+
+        // Rotation des astuces en bas
+        const tips = [
+            "Appuyez sur F4 en jeu pour choisir votre métier et accéder aux achats RP.",
+            "Utilisez /// suivi de votre message dans le chat pour contacter un membre du staff.",
+            "Pensez à télécharger la collection Workshop du serveur pour éviter toute texture manquante.",
+            "Respectez le FearRP : si une arme est pointée sur vous, coopérez pour sauver votre vie.",
+            "RedLine Roleplay est créé et développé par MrZone — merci de faire vivre la communauté !"
+        ];
+        let tipIndex = 0;
+        const tipDisplay = document.getElementById('tip-display');
+        setInterval(() => {
+            tipIndex = (tipIndex + 1) % tips.length;
+            tipDisplay.innerHTML = `<span>Astuce</span> ${tips[tipIndex]}`;
+        }, 6500);
+
+        // Particules rouges/blanches légères en arrière-plan
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.6;
+                this.speedY = -(Math.random() * 0.35 + 0.1);
+                this.speedX = (Math.random() - 0.5) * 0.2;
+                this.isRed = Math.random() > 0.65;
+                this.alpha = Math.random() * 0.45 + 0.1;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                if (this.y < 0 || this.x < 0 || this.x > canvas.width) {
+                    this.reset();
+                    this.y = canvas.height;
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.isRed
+                    ? `rgba(230, 46, 46, ${this.alpha})`
+                    : `rgba(255, 255, 255, ${this.alpha * 0.6})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 55; i++) {
+            particlesArray.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particlesArray.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ==========================================================
+        // HOOKS OFFICIELS GARRY'S MOD (sv_loadingurl)
+        // ==========================================================
+        let totalFiles = 0;
+        let neededFiles = 0;
+
+        function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
+            if (mapname) document.getElementById('map-name').textContent = mapname;
+            if (gamemode) document.getElementById('gamemode-name').textContent = gamemode.toUpperCase();
+            if (maxplayers) document.getElementById('max-players').textContent = maxplayers + " Joueurs";
+            if (steamid) {
+                document.getElementById('player-steamid').textContent = "SteamID64 : " + steamid;
+            }
+        }
+
+        function SetFilesTotal(total) {
+            totalFiles = total;
+            updateProgress();
+        }
+
+        function SetFilesNeeded(needed) {
+            neededFiles = needed;
+            updateProgress();
+        }
+
+        function DownloadingFile(fileName) {
+            const shortName = fileName.split('/').pop();
+            document.getElementById('status-label').textContent = "Téléchargement : " + shortName;
+        }
+
+        function SetStatusChanged(status) {
+            const translations = {
+                "Retrieving server info...": "Récupération des informations du serveur...",
+                "Getting addon info for": "Récupération des addons Workshop...",
+                "Mounting Addons": "Montage des addons en cours...",
+                "Workshop Complete": "Collection Workshop chargée !",
+                "Sending client info...": "Envoi des informations au serveur...",
+                "Starting Lua...": "Démarrage des scripts Lua (RedLine RP)..."
+            };
+
+            let displayStatus = status;
+            for (const [en, fr] of Object.entries(translations)) {
+                if (status.includes(en)) {
+                    displayStatus = fr;
+                    break;
+                }
+            }
+            document.getElementById('status-label').textContent = displayStatus;
+
+            if (status.includes("Sending client info")) {
+                setBarPercent(90);
+            } else if (status.includes("Starting Lua")) {
+                setBarPercent(98);
+            }
+        }
+
+        function setBarPercent(percent) {
+            const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+            document.getElementById('progress-fill').style.width = clamped + "%";
+            document.getElementById('progress-percent').textContent = clamped + "%";
+        }
+
+        function updateProgress() {
+            if (totalFiles > 0) {
+                const downloaded = Math.max(0, totalFiles - neededFiles);
+                const percent = (downloaded / totalFiles) * 85;
+                setBarPercent(percent);
+                document.getElementById('files-counter').textContent = `Fichiers : ${downloaded} / ${totalFiles}`;
+            }
+        }
+
+        // Simulation douce uniquement si ouvert dans un navigateur PC classique (hors GMod)
+        if (!navigator.userAgent.includes("Awesomium") && !navigator.userAgent.includes("GMod")) {
+            let demo = 0;
+            const demoTimer = setInterval(() => {
+                demo += 2;
+                if (demo <= 100) {
+                    setBarPercent(demo);
+                    document.getElementById('files-counter').textContent = "Aperçu navigateur (prêt pour GMod)";
+                } else {
+                    clearInterval(demoTimer);
+                }
+            }, 120);
+        }
+    </script>
+</body>
+</html>
