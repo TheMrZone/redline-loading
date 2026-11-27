@@ -3,21 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RedLine Roleplay • Chargement</title>
+    <title>RedLine Roleplay</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --red: #e11d48;
-            --red-bright: #ff2a55;
-            --red-dark: #881337;
-            --red-glow: rgba(225, 29, 72, 0.5);
-            --bg-base: #07080b;
-            --panel: rgba(11, 13, 18, 0.78);
-            --panel-border: rgba(255, 255, 255, 0.09);
-            --text-1: #f8fafc;
-            --text-2: #94a3b8;
+            --accent: #ef4444;
+            --accent-soft: rgba(239, 68, 68, 0.22);
+            --text-main: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.76);
+            --text-muted: rgba(255, 255, 255, 0.56);
+            --card-bg: rgba(12, 16, 22, 0.36);
+            --card-border: rgba(255, 255, 255, 0.14);
         }
 
         * {
@@ -27,95 +25,52 @@
             user-select: none;
         }
 
-        body {
-            width: 100vw;
-            height: 100vh;
+        html, body {
+            width: 100%;
+            height: 100%;
             overflow: hidden;
-            background: var(--bg-base);
-            color: var(--text-1);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            position: relative;
+            background: #0b0f14;
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
         }
 
         /* =========================================================
-           1. FOND CINÉMATIQUE MULTI-SCÈNES + LIGNES DE VITESSE
+           FOND CASCADE D'EAU NATURELLE & MOUVEMENT DOUX
            ========================================================= */
-        .scene-wrapper {
+        .waterfall-bg {
             position: fixed;
-            inset: 0;
+            inset: -4%;
             z-index: 1;
-            overflow: hidden;
-        }
-
-        .scene-bg {
-            position: absolute;
-            inset: -6%;
+            background-image: url('https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=1920&q=90');
             background-size: cover;
             background-position: center;
-            opacity: 0;
-            transform: scale(1.03);
-            transition: opacity 2.2s cubic-bezier(0.4, 0, 0.2, 1);
-            filter: brightness(0.48) contrast(1.15) saturate(1.15);
-            animation: cameraDrift 26s ease-in-out infinite alternate;
+            animation: gentlePan 28s ease-in-out infinite alternate;
+            filter: saturate(1.12) contrast(1.04) brightness(0.88);
         }
 
-        .scene-bg.active {
-            opacity: 1;
-        }
-
-        /* Vraies photographies urbaines nocturnes / autoroute / néons rouges */
-        .scene-bg.s1 {
-            background-image: url('https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1920&q=90');
-        }
-        .scene-bg.s2 {
-            background-image: url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1920&q=90');
-        }
-        .scene-bg.s3 {
-            background-image: url('https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1920&q=90');
-        }
-        .scene-bg.s4 {
-            background-image: url('https://images.unsplash.com/photo-1542282088-fe8426682b8f?auto=format&fit=crop&w=1920&q=90');
-        }
-
-        @keyframes cameraDrift {
+        @keyframes gentlePan {
             0%   { transform: scale(1.03) translate(0%, 0%); }
-            50%  { transform: scale(1.09) translate(-1.2%, -0.8%); }
-            100% { transform: scale(1.13) translate(1%, -1.4%); }
+            50%  { transform: scale(1.07) translate(-1.2%, -0.6%); }
+            100% { transform: scale(1.1) translate(1%, -1.1%); }
         }
 
-        /* Halos lumineux atmosphériques qui respirent */
-        .ambient-glow {
+        /* Léger dégradé uniquement en haut et en bas pour garder la cascade visible au centre */
+        .edge-scrim {
             position: fixed;
             inset: 0;
             z-index: 2;
             pointer-events: none;
             background:
-                radial-gradient(circle at 18% 20%, rgba(225, 29, 72, 0.22), transparent 45%),
-                radial-gradient(circle at 85% 75%, rgba(59, 130, 246, 0.12), transparent 45%),
-                linear-gradient(180deg, rgba(6, 7, 10, 0.72) 0%, rgba(6, 7, 10, 0.28) 45%, rgba(6, 7, 10, 0.94) 100%);
-            animation: pulseAtmosphere 9s ease-in-out infinite alternate;
+                linear-gradient(180deg,
+                    rgba(8, 11, 16, 0.58) 0%,
+                    rgba(8, 11, 16, 0.08) 32%,
+                    rgba(8, 11, 16, 0.12) 68%,
+                    rgba(8, 11, 16, 0.72) 100%
+                );
         }
 
-        @keyframes pulseAtmosphere {
-            0% { opacity: 0.85; }
-            100% { opacity: 1; }
-        }
-
-        /* Grille perspective subtile style asphalte / HUD */
-        .grid-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 2;
-            pointer-events: none;
-            background-image:
-                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-            background-size: 64px 64px;
-            mask-image: radial-gradient(ellipse at center, black 30%, transparent 85%);
-        }
-
-        /* Canvas pour traînées lumineuses & braises */
-        #fx-canvas {
+        /* Fines gouttelettes / brume légère qui descendent naturellement */
+        #mist-canvas {
             position: fixed;
             inset: 0;
             z-index: 3;
@@ -123,1026 +78,508 @@
         }
 
         /* =========================================================
-           2. STRUCTURE PRINCIPALE & ANIMATIONS D'ENTRÉE
+           MISE EN PAGE AÉRÉE & TRANSPARENTE
            ========================================================= */
-        .app-shell {
+        .layout {
             position: relative;
             z-index: 5;
             width: 100%;
             height: 100%;
-            padding: 36px 52px 32px;
+            padding: 38px 52px 34px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
         }
 
-        @keyframes slideDownFade {
-            from { opacity: 0; transform: translateY(-22px); }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
             to   { opacity: 1; transform: translateY(0); }
         }
 
-        @keyframes slideUpFade {
-            from { opacity: 0; transform: translateY(26px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        /* =========================================================
-           3. EN-TÊTE : LOGO REDLINE + STATUT DÉVELOPPEMENT
-           ========================================================= */
-        .header-row {
+        /* En-tête */
+        .top-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            animation: slideDownFade 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            gap: 24px;
+            animation: fadeUp 0.8s ease forwards;
         }
 
-        .brand-cluster {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .badges-line {
+        .status-pills {
             display: flex;
             align-items: center;
             gap: 10px;
+            margin-bottom: 10px;
             flex-wrap: wrap;
         }
 
-        .tag-pill {
+        .pill {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
-            border-radius: 6px;
-            font-size: 11.5px;
-            font-weight: 700;
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            backdrop-filter: blur(12px);
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            background: rgba(12, 16, 22, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+            color: var(--text-dim);
         }
 
-        .tag-dev {
-            background: rgba(225, 29, 72, 0.18);
-            border: 1px solid rgba(255, 42, 85, 0.45);
-            color: #ff8fa3;
-            box-shadow: 0 0 20px rgba(225, 29, 72, 0.2);
-        }
-
-        .tag-date {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: #e2e8f0;
-        }
-
-        .live-dot {
-            width: 8px;
-            height: 8px;
+        .dot {
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
-            background: var(--red-bright);
-            box-shadow: 0 0 12px var(--red-bright);
-            animation: beacon 1.5s infinite;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+            animation: softPulse 2s infinite;
         }
 
-        @keyframes beacon {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50%      { transform: scale(1.45); opacity: 0.45; }
+        @keyframes softPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%      { opacity: 0.45; transform: scale(0.85); }
         }
 
-        .logo-row {
-            display: flex;
-            align-items: center;
-            gap: 16px;
+        .brand-name {
+            font-size: 46px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1.05;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
         }
 
-        .logo-emblem {
-            width: 58px;
-            height: 58px;
-            border-radius: 14px;
-            background: linear-gradient(145deg, var(--red-bright), var(--red-dark));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Chakra Petch', sans-serif;
-            font-size: 28px;
-            font-weight: 700;
-            font-style: italic;
-            color: #fff;
-            box-shadow: 0 10px 30px var(--red-glow), inset 0 1px 1px rgba(255,255,255,0.35);
-            position: relative;
-            overflow: hidden;
+        .brand-name span {
+            color: var(--accent);
         }
 
-        /* Reflet brillant qui traverse le logo régulièrement */
-        .logo-emblem::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -120%;
-            width: 60%;
-            height: 200%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
-            transform: rotate(25deg);
-            animation: logoShine 5s ease-in-out infinite;
-        }
-
-        @keyframes logoShine {
-            0%, 65% { left: -120%; }
-            100%    { left: 160%; }
-        }
-
-        .logo-titles h1 {
-            font-family: 'Chakra Petch', sans-serif;
-            font-size: 50px;
-            font-weight: 700;
-            line-height: 0.95;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            text-shadow: 0 6px 26px rgba(0, 0, 0, 0.75);
-        }
-
-        .logo-titles h1 span {
-            color: var(--red-bright);
-            text-shadow: 0 0 24px var(--red-glow);
-        }
-
-        .logo-titles p {
+        .brand-author {
             margin-top: 6px;
-            font-size: 14px;
-            color: var(--text-2);
+            font-size: 14.5px;
+            font-weight: 400;
+            color: var(--text-dim);
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
         }
 
-        .logo-titles p strong {
+        .brand-author strong {
             color: #ffffff;
             font-weight: 600;
         }
 
-        /* Infos serveur à droite */
-        .telemetry-box {
+        /* Infos serveur discrètes en haut à droite */
+        .info-strip {
             display: flex;
             gap: 12px;
         }
 
-        .telemetry-item {
-            background: var(--panel);
-            border: 1px solid var(--panel-border);
-            backdrop-filter: blur(16px);
-            padding: 12px 18px;
+        .info-box {
+            padding: 10px 16px;
             border-radius: 12px;
-            min-width: 142px;
-            position: relative;
-            overflow: hidden;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(8px);
+            min-width: 128px;
         }
 
-        .telemetry-item::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 20%;
-            height: 60%;
-            width: 3px;
-            background: var(--red-bright);
-            border-radius: 0 4px 4px 0;
-        }
-
-        .t-label {
-            font-size: 10.5px;
+        .info-box small {
+            display: block;
+            font-size: 11px;
             text-transform: uppercase;
-            letter-spacing: 1.2px;
-            color: var(--text-2);
-            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
         }
 
-        .t-val {
-            margin-top: 4px;
-            font-family: 'Chakra Petch', sans-serif;
-            font-size: 16px;
-            font-weight: 700;
+        .info-box strong {
+            display: block;
+            margin-top: 2px;
+            font-size: 14px;
+            font-weight: 600;
             color: #ffffff;
         }
 
-        /* =========================================================
-           4. CORPS CENTRAL : 3 COLONNES + CARROUSEL DE NEWS
-           ========================================================= */
-        .center-stage {
-            display: grid;
-            grid-template-columns: 1.15fr 1.15fr 0.95fr;
-            gap: 22px;
-            margin: auto 0;
-        }
-
-        .hud-card {
-            background: var(--panel);
-            border: 1px solid var(--panel-border);
-            border-radius: 16px;
-            padding: 24px 26px;
-            backdrop-filter: blur(18px);
-            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
-            position: relative;
-            overflow: hidden;
-            opacity: 0;
-            animation: slideUpFade 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        .hud-card:nth-child(1) { animation-delay: 0.15s; }
-        .hud-card:nth-child(2) { animation-delay: 0.3s; }
-        .hud-card:nth-child(3) { animation-delay: 0.45s; }
-
-        /* Ligne rouge animée en haut de chaque carte */
-        .hud-card::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--red-bright), transparent);
-            animation: scanLine 6s linear infinite;
-        }
-
-        .hud-card:nth-child(2)::after { animation-delay: 2s; }
-        .hud-card:nth-child(3)::after { animation-delay: 4s; }
-
-        @keyframes scanLine {
-            0%   { left: -100%; }
-            50%  { left: 100%; }
-            100% { left: 100%; }
-        }
-
-        .card-top {
+        /* Zone centrale : deux cartes légères sur les côtés, cascade bien dégagée au centre */
+        .middle-row {
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            margin-bottom: 18px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            align-items: flex-end;
+            gap: 28px;
+            margin: auto 0 18px;
         }
 
-        .card-top-left {
-            display: flex;
-            align-items: center;
-            gap: 11px;
+        .glass-panel {
+            width: 390px;
+            max-width: 100%;
+            padding: 22px 24px;
+            border-radius: 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+            animation: fadeUp 0.95s ease forwards;
         }
 
-        .card-svg {
-            width: 34px;
-            height: 34px;
-            border-radius: 9px;
-            background: rgba(225, 29, 72, 0.15);
-            border: 1px solid rgba(225, 29, 72, 0.35);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--red-bright);
-        }
-
-        .card-heading {
-            font-family: 'Chakra Petch', sans-serif;
-            font-size: 17px;
+        .panel-title {
+            font-size: 15px;
             font-weight: 700;
+            letter-spacing: 0.4px;
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            color: #ffffff;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .card-tag {
-            font-size: 11px;
-            color: var(--text-2);
-            background: rgba(255, 255, 255, 0.05);
-            padding: 3px 9px;
-            border-radius: 99px;
+        .panel-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            background: var(--accent);
         }
 
-        /* Liste des règles */
-        .rules-list {
+        .server-points {
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 13px;
-        }
-
-        .rules-list li {
-            display: flex;
-            gap: 12px;
-            align-items: flex-start;
+            gap: 10px;
             font-size: 13.5px;
-            line-height: 1.48;
-            color: #cbd5e1;
+            line-height: 1.45;
+            color: var(--text-dim);
         }
 
-        .rule-num {
-            font-family: 'Chakra Petch', sans-serif;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--red-bright);
-            background: rgba(225, 29, 72, 0.14);
-            border: 1px solid rgba(225, 29, 72, 0.3);
-            padding: 2px 7px;
-            border-radius: 5px;
-            margin-top: 1px;
-            flex-shrink: 0;
-        }
-
-        .rules-list li strong {
+        .server-points li strong {
             color: #ffffff;
             font-weight: 600;
         }
 
-        /* Carrousel dynamique "Nouveautés & Infos Serveur" */
-        .news-slider {
-            position: relative;
-            min-height: 185px;
-        }
-
-        .news-slide {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            transform: translateX(16px);
-            transition: opacity 0.6s ease, transform 0.6s ease;
-            pointer-events: none;
+        /* Bloc Tips à droite */
+        .tip-box {
+            min-height: 126px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
         }
 
-        .news-slide.active {
-            opacity: 1;
-            transform: translateX(0);
-            pointer-events: auto;
-        }
-
-        .news-kicker {
-            display: inline-block;
-            width: fit-content;
+        .tip-label {
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: #ff8fa3;
-            background: rgba(225, 29, 72, 0.16);
-            padding: 4px 10px;
-            border-radius: 5px;
-            margin-bottom: 10px;
+            color: #fca5a5;
+            margin-bottom: 6px;
         }
 
-        .news-title {
-            font-family: 'Chakra Petch', sans-serif;
-            font-size: 20px;
-            font-weight: 700;
+        .tip-content {
+            font-size: 14.5px;
+            line-height: 1.5;
             color: #ffffff;
-            margin-bottom: 8px;
+            transition: opacity 0.4s ease;
         }
 
-        .news-desc {
-            font-size: 13.5px;
-            line-height: 1.55;
-            color: #cbd5e1;
-        }
-
-        .news-dots {
-            display: flex;
-            gap: 7px;
+        .tip-footer {
             margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-muted);
         }
 
-        .news-dot {
-            height: 4px;
-            width: 22px;
+        .tip-dots {
+            display: flex;
+            gap: 5px;
+        }
+
+        .tip-dots span {
+            width: 14px;
+            height: 3px;
             border-radius: 99px;
-            background: rgba(255, 255, 255, 0.16);
-            transition: all 0.4s ease;
+            background: rgba(255, 255, 255, 0.22);
+            transition: all 0.3s ease;
         }
 
-        .news-dot.active {
-            width: 38px;
-            background: var(--red-bright);
-            box-shadow: 0 0 10px var(--red-glow);
+        .tip-dots span.active {
+            width: 24px;
+            background: var(--accent);
         }
 
-        /* Carte Profil & Fondateur */
-        .player-card {
+        /* Barre de chargement en bas */
+        .bottom-loader {
+            padding: 15px 22px;
+            border-radius: 14px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+            animation: fadeUp 1.05s ease forwards;
+        }
+
+        .loader-top {
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 14px;
-            padding: 14px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            margin-bottom: 14px;
+            margin-bottom: 9px;
+            gap: 16px;
         }
 
-        .avatar-ring {
-            width: 50px;
-            height: 50px;
-            border-radius: 12px;
-            padding: 2px;
-            background: linear-gradient(135deg, var(--red-bright), #fb7185, var(--red-dark));
-            flex-shrink: 0;
-        }
-
-        .avatar-inner {
-            width: 100%;
-            height: 100%;
-            border-radius: 10px;
-            background: #11131a;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Chakra Petch', sans-serif;
-            font-weight: 700;
-            font-size: 18px;
-            color: #fff;
-        }
-
-        .p-meta {
-            overflow: hidden;
-        }
-
-        .p-sub {
-            font-size: 11.5px;
-            color: var(--text-2);
-        }
-
-        .p-name {
-            font-size: 15.5px;
-            font-weight: 700;
+        .loader-status {
+            font-size: 13.5px;
+            font-weight: 500;
             color: #ffffff;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        .p-id {
-            font-size: 11.5px;
-            color: #ff8fa3;
-            font-family: monospace;
-            margin-top: 2px;
-        }
-
-        .founder-box {
-            padding: 14px 16px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, rgba(225, 29, 72, 0.14), rgba(15, 18, 26, 0.6));
-            border: 1px solid rgba(225, 29, 72, 0.3);
-            font-size: 13px;
-            line-height: 1.55;
-            color: #e2e8f0;
-        }
-
-        .founder-box strong {
-            color: #ffffff;
-        }
-
-        .founder-highlight {
-            color: #ff8fa3;
-            font-weight: 700;
-        }
-
-        /* =========================================================
-           5. BANDEAU DÉFILANT (TICKER) + BARRE DE CHARGEMENT GMOD
-           ========================================================= */
-        .footer-zone {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            animation: slideUpFade 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        /* Bandeau d'informations qui défile en continu */
-        .ticker-wrap {
-            width: 100%;
-            overflow: hidden;
-            background: rgba(11, 13, 18, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 10px;
-            padding: 9px 0;
-            backdrop-filter: blur(12px);
+        .loader-meta {
             display: flex;
             align-items: center;
-        }
-
-        .ticker-badge {
-            background: var(--red-bright);
-            color: #fff;
-            font-family: 'Chakra Petch', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 1.2px;
-            text-transform: uppercase;
-            padding: 4px 12px;
-            margin-left: 10px;
-            border-radius: 6px;
+            gap: 14px;
             flex-shrink: 0;
-            z-index: 2;
         }
 
-        .ticker-track {
-            display: flex;
-            white-space: nowrap;
-            animation: marqueeScroll 34s linear infinite;
-            padding-left: 24px;
+        .loader-files {
+            font-size: 12px;
+            color: var(--text-muted);
         }
 
-        .ticker-track span {
-            font-size: 13px;
-            color: #cbd5e1;
-            margin-right: 48px;
-        }
-
-        .ticker-track span b {
-            color: #ff8fa3;
-            font-weight: 600;
-        }
-
-        @keyframes marqueeScroll {
-            0%   { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-
-        /* Barre de progression principale */
-        .loader-panel {
-            background: var(--panel);
-            border: 1px solid var(--panel-border);
-            border-radius: 14px;
-            padding: 16px 24px;
-            backdrop-filter: blur(18px);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .loader-info {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .loader-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .equalizer {
-            display: flex;
-            align-items: flex-end;
-            gap: 3px;
-            height: 16px;
-        }
-
-        .equalizer i {
-            display: block;
-            width: 3px;
-            background: var(--red-bright);
-            border-radius: 2px;
-            animation: eqBounce 0.9s ease-in-out infinite alternate;
-        }
-
-        .equalizer i:nth-child(1) { height: 6px; animation-delay: 0s; }
-        .equalizer i:nth-child(2) { height: 15px; animation-delay: 0.2s; }
-        .equalizer i:nth-child(3) { height: 9px; animation-delay: 0.4s; }
-        .equalizer i:nth-child(4) { height: 14px; animation-delay: 0.15s; }
-
-        @keyframes eqBounce {
-            0%   { height: 4px; opacity: 0.5; }
-            100% { height: 16px; opacity: 1; }
-        }
-
-        .status-msg {
-            font-size: 14px;
-            font-weight: 500;
-            color: #f8fafc;
-        }
-
-        .loader-right {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .file-count {
-            font-size: 12.5px;
-            color: var(--text-2);
-        }
-
-        .pct-display {
-            font-family: 'Chakra Petch', sans-serif;
-            font-size: 19px;
+        .loader-pct {
+            font-size: 15px;
             font-weight: 700;
-            color: var(--red-bright);
-            min-width: 52px;
-            text-align: right;
+            color: #fca5a5;
         }
 
-        .bar-bg {
+        .progress-track {
             width: 100%;
-            height: 9px;
-            background: rgba(255, 255, 255, 0.08);
+            height: 6px;
             border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
             overflow: hidden;
-            position: relative;
         }
 
-        .bar-progress {
+        .progress-fill {
             height: 100%;
-            width: 8%;
+            width: 6%;
             border-radius: 999px;
-            background: linear-gradient(90deg, #9f1239, var(--red-bright), #fb7185);
-            box-shadow: 0 0 20px var(--red-glow);
-            transition: width 0.35s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Reflet animé qui glisse sur la barre de progression */
-        .bar-progress::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-            animation: barShimmer 1.6s linear infinite;
-        }
-
-        @keyframes barShimmer {
-            0%   { transform: translateX(-100%); }
-            100% { transform: translateX(100%); }
+            background: linear-gradient(90deg, #dc2626, #f87171);
+            transition: width 0.3s ease;
         }
     </style>
 </head>
 <body>
 
-    <!-- Vrai fond photographique animé -->
-    <div class="scene-wrapper">
-        <div class="scene-bg s1 active"></div>
-        <div class="scene-bg s2"></div>
-        <div class="scene-bg s3"></div>
-        <div class="scene-bg s4"></div>
-    </div>
-    <div class="ambient-glow"></div>
-    <div class="grid-overlay"></div>
-    <canvas id="fx-canvas"></canvas>
+    <!-- Cascade d'eau en arrière-plan -->
+    <div class="waterfall-bg"></div>
+    <div class="edge-scrim"></div>
+    <canvas id="mist-canvas"></canvas>
 
-    <!-- Interface HUD -->
-    <div class="app-shell">
-
+    <div class="layout">
         <!-- En-tête -->
-        <header class="header-row">
-            <div class="brand-cluster">
-                <div class="badges-line">
-                    <div class="tag-pill tag-dev">
-                        <span class="live-dot"></span>
-                        En développement • Accès privé
-                    </div>
-                    <div class="tag-pill tag-date">
-                        Créé en Novembre 2026
-                    </div>
+        <header class="top-header">
+            <div>
+                <div class="status-pills">
+                    <span class="pill"><span class="dot"></span> En développement</span>
+                    <span class="pill">Créé en Novembre 2026</span>
                 </div>
-
-                <div class="logo-row">
-                    <div class="logo-emblem">RL</div>
-                    <div class="logo-titles">
-                        <h1>RED<span>LINE</span> ROLEPLAY</h1>
-                        <p>Serveur DarkRP Francophone • <strong>Créé et développé par MrZone</strong></p>
-                    </div>
-                </div>
+                <h1 class="brand-name">Red<span>Line</span> Roleplay</h1>
+                <p class="brand-author">Créé et développé par <strong>MrZone</strong></p>
             </div>
 
-            <div class="telemetry-box">
-                <div class="telemetry-item">
-                    <div class="t-label">Destination</div>
-                    <div class="t-val" id="map-name">rp_rockford_glife_new_v1</div>
+            <div class="info-strip">
+                <div class="info-box">
+                    <small>Carte</small>
+                    <strong id="map-name">rp_rockford_glife_new_v1</strong>
                 </div>
-                <div class="telemetry-item">
-                    <div class="t-label">Gamemode</div>
-                    <div class="t-val" id="gamemode-name">DARKRP</div>
+                <div class="info-box">
+                    <small>Mode</small>
+                    <strong id="gamemode-name">DarkRP</strong>
                 </div>
-                <div class="telemetry-item">
-                    <div class="t-label">Slots Serveur</div>
-                    <div class="t-val" id="max-players">32 Joueurs</div>
+                <div class="info-box">
+                    <small>Joueur</small>
+                    <strong id="player-steamid">Connexion...</strong>
                 </div>
             </div>
         </header>
 
-        <!-- Grille centrale -->
-        <main class="center-stage">
-
-            <!-- Carte 1 : Règles du serveur -->
-            <section class="hud-card">
-                <div class="card-top">
-                    <div class="card-top-left">
-                        <div class="card-svg">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        </div>
-                        <h2 class="card-heading">Charte Roleplay</h2>
-                    </div>
-                    <span class="card-tag">À lire</span>
-                </div>
-
-                <ul class="rules-list">
-                    <li>
-                        <span class="rule-num">01</span>
-                        <div><strong>Fair-Play & Cohérence :</strong> Privilégiez toujours la scène RP et le dialogue avant d'utiliser une arme.</div>
-                    </li>
-                    <li>
-                        <span class="rule-num">02</span>
-                        <div><strong>FearRP & PainRP :</strong> Craignez pour votre vie sous la menace d'une arme et jouez vos blessures.</div>
-                    </li>
-                    <li>
-                        <span class="rule-num">03</span>
-                        <div><strong>No FreeKill / NLR :</strong> Toute attaque nécessite une raison valable. Oubliez votre vie passée après une mort.</div>
-                    </li>
-                    <li>
-                        <span class="rule-num">04</span>
-                        <div><strong>Respect absolu :</strong> Aucune insulte HRP, triche ou exploitation de bug n'est tolérée en ville.</div>
-                    </li>
+        <!-- Infos générales + Tips -->
+        <div class="middle-row">
+            <section class="glass-panel">
+                <h2 class="panel-title">À propos du serveur</h2>
+                <ul class="server-points">
+                    <li><strong>RedLine Roleplay :</strong> Projet français lancé en novembre 2026, actuellement en développement et en phase de tests.</li>
+                    <li><strong>Gameplay :</strong> Métiers variés, économie équilibrée et armes CW 2.0 avec port visible dans le dos.</li>
+                    <li><strong>Ambiance :</strong> Un serveur pensé pour des scènes roleplay suivies, sans prise de tête inutile.</li>
                 </ul>
             </section>
 
-            <!-- Carte 2 : Carrousel animé des fonctionnalités -->
-            <section class="hud-card">
-                <div class="card-top">
-                    <div class="card-top-left">
-                        <div class="card-svg">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                        </div>
-                        <h2 class="card-heading">Univers RedLine</h2>
-                    </div>
-                    <span class="card-tag">Aperçu</span>
+            <section class="glass-panel tip-box">
+                <div>
+                    <div class="tip-label">Tip du moment</div>
+                    <p class="tip-content" id="tip-text">Appuie sur F4 en jeu pour découvrir les métiers disponibles et gérer tes achats.</p>
                 </div>
-
-                <div class="news-slider">
-                    <div class="news-slide active">
-                        <div>
-                            <span class="news-kicker">Projet en cours • Nov. 2026</span>
-                            <h3 class="news-title">Une base pensée pour durer</h3>
-                            <p class="news-desc">RedLine Roleplay est actuellement en phase de développement actif. Métiers, économie, équilibrage des armes et optimisation sont configurés sur mesure pour offrir une expérience fluide dès l'ouverture.</p>
-                        </div>
+                <div class="tip-footer">
+                    <span>Infos & astuces en jeu</span>
+                    <div class="tip-dots" id="tip-dots">
+                        <span class="active"></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
                     </div>
-
-                    <div class="news-slide">
-                        <div>
-                            <span class="news-kicker">Arsenal & Réalisme</span>
-                            <h3 class="news-title">Système d'armes CW 2.0</h3>
-                            <p class="news-desc">Personnalisez vos équipements avec des accessoires réalistes et une visibilité directe des armes portées dans le dos pour renforcer l'immersion lors des contrôles et braquages.</p>
-                        </div>
-                    </div>
-
-                    <div class="news-slide">
-                        <div>
-                            <span class="news-kicker">Carrières & Économie</span>
-                            <h3 class="news-title">Légal ou Illégal, à vous de choisir</h3>
-                            <p class="news-desc">Rejoignez les Forces de l'Ordre, le Gouvernement, les Secours, ouvrez votre commerce en centre-ville ou développez votre réseau dans l'ombre.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="news-dots" id="news-dots">
-                    <div class="news-dot active"></div>
-                    <div class="news-dot"></div>
-                    <div class="news-dot"></div>
                 </div>
             </section>
+        </div>
 
-            <!-- Carte 3 : Identité Joueur & Crédits -->
-            <section class="hud-card">
-                <div class="card-top">
-                    <div class="card-top-left">
-                        <div class="card-svg">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        </div>
-                        <h2 class="card-heading">Session & Crédits</h2>
-                    </div>
-                    <span class="card-tag">Staff</span>
-                </div>
-
-                <div class="player-card">
-                    <div class="avatar-ring">
-                        <div class="avatar-inner">RL</div>
-                    </div>
-                    <div class="p-meta">
-                        <div class="p-sub">Connexion au serveur</div>
-                        <div class="p-name">Bienvenue sur RedLine RP</div>
-                        <div class="p-id" id="player-steamid">Authentification Steam...</div>
-                    </div>
-                </div>
-
-                <div class="founder-box">
-                    <strong>RedLine Roleplay</strong><br>
-                    Créé en <span class="founder-highlight">Novembre 2026</span> • <span class="founder-highlight">En développement</span><br>
-                    Créé et développé par <strong>MrZone</strong>.<br>
-                    Merci de participer aux phases de test et de construction du serveur !
-                </div>
-            </section>
-
-        </main>
-
-        <!-- Bas d'écran : Bandeau défilant + Barre GMod -->
-        <footer class="footer-zone">
-            <div class="ticker-wrap">
-                <div class="ticker-badge">EN DIRECT</div>
-                <div class="ticker-track">
-                    <span>Bienvenue sur <b>RedLine Roleplay</b> — Serveur créé en <b>Novembre 2026</b> (En développement)</span>
-                    <span>Développement & Configuration par <b>MrZone</b></span>
-                    <span>Appuyez sur <b>F4</b> en jeu pour choisir votre métier et gérer vos achats</span>
-                    <span>Utilisez <b>///</b> dans le chat pour contacter un Administrateur ou un Modérateur</span>
-                    <span>Bienvenue sur <b>RedLine Roleplay</b> — Serveur créé en <b>Novembre 2026</b> (En développement)</span>
-                    <span>Développement & Configuration par <b>MrZone</b></span>
-                    <span>Appuyez sur <b>F4</b> en jeu pour choisir votre métier et gérer vos achats</span>
-                    <span>Utilisez <b>///</b> dans le chat pour contacter un Administrateur ou un Modérateur</span>
+        <!-- Progression GMod -->
+        <footer class="bottom-loader">
+            <div class="loader-top">
+                <span class="loader-status" id="status-label">Connexion au serveur...</span>
+                <div class="loader-meta">
+                    <span class="loader-files" id="files-counter">Préparation...</span>
+                    <span class="loader-pct" id="progress-percent">0%</span>
                 </div>
             </div>
-
-            <div class="loader-panel">
-                <div class="loader-info">
-                    <div class="loader-left">
-                        <div class="equalizer">
-                            <i></i><i></i><i></i><i></i>
-                        </div>
-                        <span class="status-msg" id="status-label">Connexion à RedLine Roleplay...</span>
-                    </div>
-                    <div class="loader-right">
-                        <span class="file-count" id="files-counter">Initialisation des ressources...</span>
-                        <span class="pct-display" id="progress-percent">0%</span>
-                    </div>
-                </div>
-                <div class="bar-bg">
-                    <div class="bar-progress" id="progress-fill"></div>
-                </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
             </div>
         </footer>
-
     </div>
 
     <script>
-        // 1. Transition automatique des 4 fonds photographiques
-        const bgSlides = document.querySelectorAll('.scene-bg');
-        let bgIdx = 0;
-        setInterval(() => {
-            bgSlides[bgIdx].classList.remove('active');
-            bgIdx = (bgIdx + 1) % bgSlides.length;
-            bgSlides[bgIdx].classList.add('active');
-        }, 7500);
+        // Rotation des tips
+        const tips = [
+            "Appuie sur F4 en jeu pour découvrir les métiers disponibles et gérer tes achats.",
+            "Tape /// suivi de ton message dans le chat si tu as besoin d'aide d'un membre du staff.",
+            "Prends le temps d'explorer la ville et de discuter avec les autres joueurs pour lancer de bonnes scènes.",
+            "Le serveur étant en développement, n'hésite pas à signaler tout bug ou idée d'amélioration à MrZone."
+        ];
+        let tipIdx = 0;
+        const tipEl = document.getElementById('tip-text');
+        const dotEls = document.querySelectorAll('#tip-dots span');
 
-        // 2. Carrousel automatique de la carte centrale
-        const newsSlides = document.querySelectorAll('.news-slide');
-        const newsDots = document.querySelectorAll('.news-dot');
-        let newsIdx = 0;
         setInterval(() => {
-            newsSlides[newsIdx].classList.remove('active');
-            newsDots[newsIdx].classList.remove('active');
-            newsIdx = (newsIdx + 1) % newsSlides.length;
-            newsSlides[newsIdx].classList.add('active');
-            newsDots[newsIdx].classList.add('active');
-        }, 6000);
+            tipEl.style.opacity = '0';
+            setTimeout(() => {
+                tipIdx = (tipIdx + 1) % tips.length;
+                tipEl.textContent = tips[tipIdx];
+                dotEls.forEach((d, i) => d.classList.toggle('active', i === tipIdx));
+                tipEl.style.opacity = '1';
+            }, 350);
+        }, 6500);
 
-        // 3. Animation Canvas : Traînées lumineuses type phares/néons + braises flottantes
-        const canvas = document.getElementById('fx-canvas');
+        // Fines gouttelettes / embruns légers de cascade
+        const canvas = document.getElementById('mist-canvas');
         const ctx = canvas.getContext('2d');
         let w, h;
 
-        function resize() {
+        function resizeCanvas() {
             w = canvas.width = window.innerWidth;
             h = canvas.height = window.innerHeight;
         }
-        window.addEventListener('resize', resize);
-        resize();
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
 
-        // Braises lumineuses
-        const embers = Array.from({ length: 48 }, () => ({
+        const drops = Array.from({ length: 42 }, () => ({
             x: Math.random() * w,
             y: Math.random() * h,
-            r: Math.random() * 2 + 0.6,
-            vy: -(Math.random() * 0.45 + 0.15),
-            vx: (Math.random() - 0.5) * 0.3,
-            red: Math.random() > 0.45,
-            a: Math.random() * 0.5 + 0.15
+            len: Math.random() * 14 + 6,
+            vy: Math.random() * 2.2 + 1.1,
+            vx: (Math.random() - 0.5) * 0.35,
+            alpha: Math.random() * 0.22 + 0.06
         }));
 
-        // Lignes de vitesse horizontales subtiles qui traversent l'écran
-        const streaks = Array.from({ length: 7 }, () => ({
-            x: Math.random() * w,
-            y: Math.random() * h,
-            len: Math.random() * 140 + 70,
-            speed: Math.random() * 3.5 + 2.2,
-            alpha: Math.random() * 0.18 + 0.05
-        }));
-
-        function renderFX() {
+        function drawDrops() {
             ctx.clearRect(0, 0, w, h);
-
-            // Dessin des traînées lumineuses qui passent
-            streaks.forEach(s => {
-                s.x += s.speed;
-                if (s.x - s.len > w) {
-                    s.x = -s.len;
-                    s.y = Math.random() * h;
+            drops.forEach(d => {
+                d.y += d.vy;
+                d.x += d.vx;
+                if (d.y > h) {
+                    d.y = -20;
+                    d.x = Math.random() * w;
                 }
-                const grad = ctx.createLinearGradient(s.x - s.len, s.y, s.x, s.y);
-                grad.addColorStop(0, 'rgba(225, 29, 72, 0)');
-                grad.addColorStop(1, `rgba(255, 42, 85, ${s.alpha})`);
-                ctx.strokeStyle = grad;
-                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = `rgba(220, 242, 255, ${d.alpha})`;
+                ctx.lineWidth = 1;
                 ctx.beginPath();
-                ctx.moveTo(s.x - s.len, s.y);
-                ctx.lineTo(s.x, s.y);
+                ctx.moveTo(d.x, d.y);
+                ctx.lineTo(d.x + d.vx * 2, d.y + d.len);
                 ctx.stroke();
             });
-
-            // Dessin des particules montantes
-            embers.forEach(p => {
-                p.y += p.vy;
-                p.x += p.vx;
-                if (p.y < -10) {
-                    p.y = h + 10;
-                    p.x = Math.random() * w;
-                }
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                ctx.fillStyle = p.red
-                    ? `rgba(255, 42, 85, ${p.a})`
-                    : `rgba(255, 255, 255, ${p.a * 0.55})`;
-                ctx.fill();
-            });
-
-            requestAnimationFrame(renderFX);
+            requestAnimationFrame(drawDrops);
         }
-        renderFX();
+        drawDrops();
 
-        // 4. Fonctions officielles Garry's Mod (sv_loadingurl)
+        // Hooks Garry's Mod (sv_loadingurl)
         let totalFiles = 0;
         let neededFiles = 0;
 
         function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
             if (mapname) document.getElementById('map-name').textContent = mapname;
-            if (gamemode) document.getElementById('gamemode-name').textContent = gamemode.toUpperCase();
-            if (maxplayers) document.getElementById('max-players').textContent = maxplayers + " Joueurs";
-            if (steamid) document.getElementById('player-steamid').textContent = "SteamID64 : " + steamid;
+            if (gamemode) document.getElementById('gamemode-name').textContent = gamemode;
+            if (steamid) document.getElementById('player-steamid').textContent = steamid;
         }
 
         function SetFilesTotal(total) {
             totalFiles = total;
-            syncProgress();
+            updateBar();
         }
 
         function SetFilesNeeded(needed) {
             neededFiles = needed;
-            syncProgress();
+            updateBar();
         }
 
         function DownloadingFile(fileName) {
-            const clean = fileName.split('/').pop();
-            document.getElementById('status-label').textContent = "Téléchargement : " + clean;
+            const name = fileName.split('/').pop();
+            document.getElementById('status-label').textContent = "Téléchargement : " + name;
         }
 
         function SetStatusChanged(status) {
-            const mapFr = {
-                "Retrieving server info...": "Récupération des informations du serveur...",
-                "Getting addon info for": "Vérification des addons Workshop...",
-                "Mounting Addons": "Montage des addons en cours...",
-                "Workshop Complete": "Collection Workshop chargée !",
-                "Sending client info...": "Synchronisation du joueur avec le serveur...",
-                "Starting Lua...": "Chargement des scripts RedLine Roleplay..."
+            const fr = {
+                "Retrieving server info...": "Récupération des infos du serveur...",
+                "Getting addon info for": "Vérification du Workshop...",
+                "Mounting Addons": "Montage des addons...",
+                "Workshop Complete": "Workshop prêt.",
+                "Sending client info...": "Envoi des informations...",
+                "Starting Lua...": "Démarrage des scripts..."
             };
-
-            let out = status;
-            for (const [k, v] of Object.entries(mapFr)) {
+            let label = status;
+            for (const [k, v] of Object.entries(fr)) {
                 if (status.includes(k)) {
-                    out = v;
+                    label = v;
                     break;
                 }
             }
-            document.getElementById('status-label').textContent = out;
-
-            if (status.includes("Sending client info")) setProgress(90);
-            if (status.includes("Starting Lua")) setProgress(98);
+            document.getElementById('status-label').textContent = label;
+            if (status.includes("Sending client info")) setPct(90);
+            if (status.includes("Starting Lua")) setPct(98);
         }
 
-        function setProgress(pct) {
-            const val = Math.max(0, Math.min(100, Math.round(pct)));
-            document.getElementById('progress-fill').style.width = val + "%";
-            document.getElementById('progress-percent').textContent = val + "%";
+        function setPct(val) {
+            const p = Math.max(0, Math.min(100, Math.round(val)));
+            document.getElementById('progress-fill').style.width = p + "%";
+            document.getElementById('progress-percent').textContent = p + "%";
         }
 
-        function syncProgress() {
+        function updateBar() {
             if (totalFiles > 0) {
                 const done = Math.max(0, totalFiles - neededFiles);
-                setProgress((done / totalFiles) * 85);
-                document.getElementById('files-counter').textContent = `Fichiers : ${done} / ${totalFiles}`;
+                setPct((done / totalFiles) * 85);
+                document.getElementById('files-counter').textContent = `${done} / ${totalFiles} fichiers`;
             }
         }
 
-        // Aperçu fluide si ouvert dans un navigateur web classique (hors GMod)
         if (!navigator.userAgent.includes("Awesomium") && !navigator.userAgent.includes("GMod")) {
-            let p = 0;
-            const demo = setInterval(() => {
-                p += 1;
-                if (p <= 100) {
-                    setProgress(p);
-                    document.getElementById('files-counter').textContent = "Aperçu live • Prêt pour Garry's Mod";
+            let demo = 0;
+            const t = setInterval(() => {
+                demo += 2;
+                if (demo <= 100) {
+                    setPct(demo);
+                    document.getElementById('files-counter').textContent = "Aperçu navigateur";
                 } else {
-                    clearInterval(demo);
+                    clearInterval(t);
                 }
-            }, 90);
+            }, 100);
         }
     </script>
 </body>
