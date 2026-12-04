@@ -1,912 +1,589 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RedLine Roleplay</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --ink: #f5f2eb;
-            --ink-soft: rgba(245, 242, 235, 0.80);
-            --ink-dim: rgba(245, 242, 235, 0.54);
-            --rule: rgba(245, 242, 235, 0.14);
-            --rule-strong: rgba(245, 242, 235, 0.24);
-            --card: rgba(11, 14, 20, 0.64);
-            --card-sub: rgba(18, 23, 33, 0.68);
-            --crimson: #e11d48;
-            --crimson-bright: #fb7185;
-            --crimson-soft: rgba(225, 29, 72, 0.16);
-            --crimson-glow: rgba(225, 29, 72, 0.35);
-            --gold: #eab308;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RedLine Roleplay - Chargement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#f5f2eb; --ink-soft:rgba(245,242,235,.80); --ink-dim:rgba(245,242,235,.52);
+  --rule:rgba(245,242,235,.12); --rule-strong:rgba(245,242,235,.22);
+  --card:rgba(10,12,18,.72); --card-sub:rgba(20,24,34,.70);
+  --crimson:#e11d48; --crimson-bright:#fb7185; --crimson-soft:rgba(225,29,72,.16); --crimson-glow:rgba(225,29,72,.40);
+  --gold:#eab308; --ok:#22c55e;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif;
+  --mono:'IBM Plex Mono',Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#07090d;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none;
-        }
+/* ---------- Fond ---------- */
+#bg-slides,#scene{position:fixed;inset:0;width:100%;height:100%}
+#bg-slides{z-index:0}
+.slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 2s ease;transform:scale(1.04)}
+.slide.on{opacity:1;animation:kenburns 16s ease-out forwards}
+@keyframes kenburns{from{transform:scale(1.04)}to{transform:scale(1.14)}}
+#scene{z-index:1;display:block}
+.shade{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:
+   radial-gradient(ellipse 70% 50% at 12% 10%,rgba(225,29,72,.14),transparent 65%),
+   radial-gradient(ellipse 60% 50% at 90% 90%,rgba(234,179,8,.06),transparent 65%),
+   linear-gradient(180deg,rgba(6,8,12,.62) 0%,rgba(6,8,12,.28) 40%,rgba(6,8,12,.80) 100%)}
 
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: #090c11;
-            color: var(--ink);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
+/* ---------- Structure ---------- */
+.app{position:relative;z-index:4;width:100%;height:100%;padding:3vh 3.4vw 2.6vh;display:grid;grid-template-rows:auto 1fr auto;gap:2.4vh}
+.in{opacity:0;transform:translateY(14px);animation:arrive .8s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes arrive{to{opacity:1;transform:none}}
 
-        /* Fond animé : relief multicouche, courants d'air lumineux, particules & horizon */
-        #scene-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-            display: block;
-        }
+/* ---------- En-tête ---------- */
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding-bottom:1.8vh;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:20px}
+.logo{width:clamp(54px,5.4vw,84px);height:clamp(54px,5.4vw,84px);flex-shrink:0;filter:drop-shadow(0 0 18px var(--crimson-glow))}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-family:var(--mono);font-size:clamp(10px,.8vw,12px);letter-spacing:.7px;color:var(--ink-soft)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:var(--crimson-soft);border:1px solid rgba(225,29,72,.38);color:#fecdd3}
+.led{width:6px;height:6px;border-radius:50%;background:var(--crimson);box-shadow:0 0 10px var(--crimson);animation:beat 2s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.7);opacity:.35}}
+.title{font-family:var(--serif);font-size:clamp(38px,4.4vw,72px);font-weight:700;line-height:.95;letter-spacing:-.6px}
+.title span{font-style:italic;color:var(--crimson-bright)}
+.by{margin-top:6px;font-size:clamp(11px,.9vw,14px);color:var(--ink-soft)}
+.by strong{color:var(--ink);font-weight:700}
+.readouts{display:flex;gap:clamp(14px,1.8vw,30px);text-align:right}
+.ro small{display:block;font-family:var(--mono);font-size:clamp(9px,.7vw,11px);text-transform:uppercase;letter-spacing:1px;color:var(--ink-dim);margin-bottom:3px}
+.ro span{font-family:var(--mono);font-size:clamp(11px,.9vw,14px);font-weight:500}
 
-        .vignette-layer {
-            position: fixed;
-            inset: 0;
-            z-index: 2;
-            pointer-events: none;
-            background:
-                radial-gradient(ellipse 60% 45% at 15% 15%, rgba(225, 29, 72, 0.09), transparent 65%),
-                radial-gradient(ellipse 55% 45% at 85% 78%, rgba(234, 179, 8, 0.05), transparent 65%),
-                linear-gradient(180deg, rgba(7, 9, 14, 0.48) 0%, rgba(7, 9, 14, 0.10) 45%, rgba(7, 9, 14, 0.58) 100%);
-        }
+/* ---------- Centre ---------- */
+.main{display:grid;grid-template-columns:.85fr 1.5fr .85fr;gap:1.6vw;min-height:0}
+.col{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:clamp(14px,1.6vh,22px) clamp(16px,1.4vw,24px);backdrop-filter:blur(8px);display:flex;flex-direction:column;min-height:0}
+.box-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:9px;margin-bottom:12px;border-bottom:1px solid rgba(245,242,235,.08);font-family:var(--mono);font-size:clamp(9px,.75vw,11px);text-transform:uppercase;letter-spacing:1.1px;color:var(--ink-dim)}
+.box-top strong{color:var(--ink);font-weight:600}
 
-        /* Cadre principal */
-        .app {
-            position: relative;
-            z-index: 4;
-            width: 100%;
-            height: 100%;
-            padding: 30px 48px 26px;
-            display: grid;
-            grid-template-rows: auto 1fr auto;
-            gap: 20px;
-        }
+/* Colonne gauche : joueur */
+.player{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.avatar{width:clamp(44px,3.6vw,58px);height:clamp(44px,3.6vw,58px);border-radius:14px;background:linear-gradient(135deg,#be123c,#fb7185);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:clamp(22px,2vw,30px);font-weight:700;box-shadow:0 0 22px var(--crimson-glow)}
+.player h3{font-size:clamp(14px,1.15vw,18px);font-weight:700}
+.player p{font-family:var(--mono);font-size:clamp(10px,.8vw,12px);color:var(--ink-dim);word-break:break-all}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{padding:10px 12px;border-radius:11px;background:var(--card-sub);border:1px solid rgba(245,242,235,.06)}
+.stat small{display:block;font-family:var(--mono);font-size:clamp(8.5px,.65vw,10px);text-transform:uppercase;letter-spacing:.9px;color:var(--ink-dim);margin-bottom:3px}
+.stat b{font-size:clamp(12px,.95vw,15px);font-weight:700;word-break:break-word}
+.welcome{margin-top:auto;padding-top:12px;font-size:clamp(11px,.9vw,14px);line-height:1.5;color:var(--ink-soft)}
 
-        @keyframes arrive {
-            from {
-                opacity: 0;
-                transform: translateY(14px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+/* Centre : panneaux rotatifs */
+.panel-wrap{flex:1;position:relative;min-height:0}
+.panel{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .5s ease,transform .5s ease,visibility .5s}
+.panel.on{opacity:1;visibility:visible;transform:none}
+.panel h2{font-family:var(--serif);font-size:clamp(24px,2.4vw,40px);font-weight:700;line-height:1.1;margin-bottom:6px}
+.panel .lead{font-size:clamp(11px,.95vw,15px);color:var(--ink-soft);line-height:1.5;margin-bottom:clamp(10px,1.6vh,18px)}
+.list{display:flex;flex-direction:column;gap:clamp(6px,1vh,11px)}
+.row{display:flex;gap:14px;align-items:flex-start;padding:clamp(8px,1.1vh,13px) 14px;border-radius:12px;background:var(--card-sub);border:1px solid rgba(245,242,235,.06)}
+.num{font-family:var(--mono);font-size:clamp(11px,.9vw,14px);font-weight:600;color:var(--crimson-bright);min-width:26px}
+.row b{display:block;font-size:clamp(12px,1vw,16px);font-weight:700;margin-bottom:2px}
+.row p{font-size:clamp(10.5px,.85vw,13px);line-height:1.42;color:var(--ink-dim)}
+.tag{margin-left:auto;font-family:var(--mono);font-size:clamp(9px,.7vw,11px);padding:2px 8px;border-radius:6px;white-space:nowrap;color:#fecdd3;background:var(--crimson-soft);border:1px solid rgba(225,29,72,.34);align-self:center}
+.tag.gold{color:#fde68a;background:rgba(234,179,8,.14);border-color:rgba(234,179,8,.4)}
+.tag.green{color:#bbf7d0;background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.4)}
+.key{font-family:var(--mono);font-weight:600;font-size:clamp(11px,.9vw,14px);color:#fecdd3;background:var(--crimson-soft);border:1px solid rgba(225,29,72,.34);padding:3px 10px;border-radius:7px;white-space:nowrap}
+.dots{display:flex;gap:8px;align-items:center;margin-top:12px}
+.dot{height:4px;flex:1;border-radius:3px;background:rgba(245,242,235,.12);overflow:hidden}
+.dot i{display:block;height:100%;width:0;background:var(--crimson);box-shadow:0 0 8px var(--crimson-glow)}
+.dot.done i{width:100%}
+.dot-names{display:flex;gap:8px;margin-top:6px;font-family:var(--mono);font-size:clamp(9px,.7vw,11px);color:var(--ink-dim)}
+.dot-names span{flex:1;text-align:center;transition:color .3s}
+.dot-names span.on{color:#fecdd3}
 
-        /* En-tête */
-        .head {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            gap: 24px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--rule);
-            animation: arrive 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
+/* Colonne droite : tip + liens */
+.tip-h{font-family:var(--serif);font-size:clamp(20px,1.8vw,30px);font-weight:700;line-height:1.18;margin-bottom:8px;transition:opacity .3s,transform .3s}
+.tip-b{font-size:clamp(11px,.9vw,14px);line-height:1.5;color:var(--ink-soft);transition:opacity .3s}
+.link-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:11px;background:var(--card-sub);border:1px solid rgba(245,242,235,.06);margin-bottom:8px}
+.link-row:last-child{margin-bottom:0}
+.link-row small{font-family:var(--mono);font-size:clamp(9px,.7vw,11px);text-transform:uppercase;letter-spacing:.9px;color:var(--ink-dim)}
+.link-row b{font-family:var(--mono);font-size:clamp(11px,.9vw,14px);color:#fecdd3;word-break:break-all;text-align:right}
 
-        .eyebrow {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 7px;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 11px;
-            font-weight: 500;
-            letter-spacing: 0.7px;
-            color: var(--ink-soft);
-        }
-
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 2px 9px;
-            border-radius: 999px;
-            background: var(--crimson-soft);
-            border: 1px solid rgba(225, 29, 72, 0.36);
-            color: #fecdd3;
-        }
-
-        .pulse-led {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--crimson);
-            box-shadow: 0 0 10px var(--crimson);
-            animation: ledBeat 2.1s ease-in-out infinite;
-        }
-
-        @keyframes ledBeat {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50%      { transform: scale(0.72); opacity: 0.38; }
-        }
-
-        .divider-dot {
-            color: var(--ink-dim);
-        }
-
-        .title {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 56px;
-            font-weight: 700;
-            line-height: 0.94;
-            letter-spacing: -0.6px;
-            color: var(--ink);
-        }
-
-        .title span {
-            font-style: italic;
-            color: var(--crimson-bright);
-        }
-
-        .creator-line {
-            margin-top: 7px;
-            font-size: 13.5px;
-            color: var(--ink-soft);
-        }
-
-        .creator-line strong {
-            color: var(--ink);
-            font-weight: 600;
-        }
-
-        .readouts {
-            display: flex;
-            gap: 22px;
-            text-align: right;
-        }
-
-        .readout small {
-            display: block;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 10px;
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--ink-dim);
-            margin-bottom: 3px;
-        }
-
-        .readout span {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--ink);
-        }
-
-        /* Zone centrale : présentation détaillée + repères + tips animés */
-        .grid-main {
-            display: grid;
-            grid-template-columns: 1.25fr 0.95fr 1fr;
-            gap: 22px;
-            align-items: stretch;
-            animation: arrive 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        .box {
-            background: var(--card);
-            border: 1px solid var(--rule);
-            border-radius: 16px;
-            padding: 20px 24px;
-            backdrop-filter: blur(10px);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .box-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 10px;
-            margin-bottom: 14px;
-            border-bottom: 1px solid rgba(245, 242, 235, 0.08);
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 10.5px;
-            text-transform: uppercase;
-            letter-spacing: 1.1px;
-            color: var(--ink-dim);
-        }
-
-        .box-top strong {
-            color: var(--ink);
-            font-weight: 600;
-        }
-
-        /* Colonne 1 : Présentation & axes du projet */
-        .project-summary {
-            font-size: 14px;
-            line-height: 1.56;
-            color: var(--ink-soft);
-            margin-bottom: 14px;
-        }
-
-        .project-summary strong {
-            color: var(--ink);
-            font-weight: 600;
-        }
-
-        .pillars {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .pillar {
-            padding: 10px 12px;
-            border-radius: 11px;
-            background: var(--card-sub);
-            border: 1px solid rgba(245, 242, 235, 0.07);
-            transition: border-color 0.25s ease, transform 0.25s ease;
-        }
-
-        .pillar:hover {
-            border-color: rgba(251, 113, 133, 0.35);
-            transform: translateY(-1px);
-        }
-
-        .pillar-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 3px;
-        }
-
-        .pillar-head strong {
-            font-size: 12.5px;
-            font-weight: 600;
-            color: var(--ink);
-        }
-
-        .pillar-head code {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 10px;
-            color: #fda4af;
-        }
-
-        .pillar p {
-            font-size: 11.5px;
-            line-height: 1.38;
-            color: var(--ink-dim);
-        }
-
-        /* Colonne 2 : Raccourcis & règles de base */
-        .guide-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-        }
-
-        .guide-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 8px 11px;
-            border-radius: 10px;
-            background: var(--card-sub);
-            border: 1px solid rgba(245, 242, 235, 0.06);
-            font-size: 12.5px;
-            color: var(--ink-soft);
-        }
-
-        .key-badge {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 3px 8px;
-            border-radius: 6px;
-            color: #fecdd3;
-            background: var(--crimson-soft);
-            border: 1px solid rgba(225, 29, 72, 0.34);
-            white-space: nowrap;
-        }
-
-        .guide-note {
-            margin-top: 12px;
-            padding-top: 10px;
-            border-top: 1px solid rgba(245, 242, 235, 0.08);
-            font-size: 12px;
-            line-height: 1.45;
-            color: var(--ink-dim);
-        }
-
-        /* Colonne 3 : Tip animé */
-        .tip-stage {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 4px 0;
-        }
-
-        .tip-headline {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 27px;
-            font-weight: 700;
-            line-height: 1.18;
-            color: var(--ink);
-            margin-bottom: 10px;
-            transition: opacity 0.28s ease, transform 0.28s ease;
-        }
-
-        .tip-body {
-            font-size: 13px;
-            line-height: 1.5;
-            color: var(--ink-soft);
-            transition: opacity 0.28s ease;
-        }
-
-        .tip-controls {
-            margin-top: 14px;
-        }
-
-        .tip-bar-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 10.5px;
-            color: var(--ink-dim);
-        }
-
-        .tip-tabs {
-            display: flex;
-            gap: 5px;
-        }
-
-        .tip-tab {
-            background: transparent;
-            border: 1px solid var(--rule);
-            color: var(--ink-dim);
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 10px;
-            padding: 2px 7px;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .tip-tab:hover {
-            border-color: var(--rule-strong);
-            color: var(--ink);
-        }
-
-        .tip-tab.active {
-            border-color: var(--crimson);
-            color: #fecdd3;
-            background: var(--crimson-soft);
-        }
-
-        .sweep-track {
-            width: 100%;
-            height: 2px;
-            border-radius: 2px;
-            background: rgba(245, 242, 235, 0.12);
-            overflow: hidden;
-        }
-
-        .sweep-fill {
-            height: 100%;
-            width: 0%;
-            background: var(--crimson);
-            box-shadow: 0 0 8px var(--crimson-glow);
-        }
-
-        /* Barre de chargement Garry's Mod */
-        .loader-dock {
-            padding-top: 14px;
-            border-top: 1px solid var(--rule);
-            animation: arrive 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        .loader-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 16px;
-            margin-bottom: 8px;
-        }
-
-        .loader-status {
-            font-size: 13.5px;
-            font-weight: 500;
-            color: var(--ink);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .loader-right {
-            display: flex;
-            align-items: baseline;
-            gap: 14px;
-            flex-shrink: 0;
-            font-family: 'IBM Plex Mono', monospace;
-        }
-
-        .loader-files {
-            font-size: 11px;
-            color: var(--ink-dim);
-        }
-
-        .loader-pct {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--crimson-bright);
-        }
-
-        .gauge {
-            width: 100%;
-            height: 5px;
-            border-radius: 999px;
-            background: rgba(245, 242, 235, 0.12);
-            overflow: hidden;
-        }
-
-        .gauge-fill {
-            height: 100%;
-            width: 0%;
-            border-radius: 999px;
-            background: linear-gradient(90deg, #be123c, #fb7185);
-            box-shadow: 0 0 12px var(--crimson-glow);
-            transition: width 0.25s ease;
-        }
-    </style>
+/* ---------- Bas : chargement ---------- */
+.dock{padding-top:1.6vh;border-top:1px solid var(--rule)}
+.steps{display:flex;gap:8px;margin-bottom:12px}
+.step{flex:1;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:clamp(9px,.75vw,11.5px);color:var(--ink-dim);transition:color .3s}
+.step i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--rule-strong);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;flex-shrink:0;transition:all .3s}
+.step.now{color:var(--ink)}
+.step.now i{border-color:var(--crimson);background:var(--crimson-soft);box-shadow:0 0 12px var(--crimson-glow)}
+.step.done{color:var(--ink-soft)}
+.step.done i{border-color:var(--ok);background:rgba(34,197,94,.18);color:#bbf7d0}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:8px}
+.status{font-size:clamp(13px,1.1vw,17px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.right{display:flex;align-items:baseline;gap:16px;flex-shrink:0;font-family:var(--mono)}
+.meta{font-size:clamp(10px,.8vw,12px);color:var(--ink-dim)}
+.pct{font-size:clamp(18px,1.7vw,28px);font-weight:600;color:var(--crimson-bright);min-width:3.4ch;text-align:right}
+.gauge{position:relative;width:100%;height:clamp(6px,.8vh,9px);border-radius:999px;background:rgba(245,242,235,.12);overflow:hidden}
+.fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#9f1239,#e11d48,#fb7185);box-shadow:0 0 14px var(--crimson-glow)}
+.gauge::after{content:"";position:absolute;top:0;bottom:0;width:22%;left:-25%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:sheen 2.2s linear infinite}
+@keyframes sheen{to{left:110%}}
+.file{margin-top:7px;font-family:var(--mono);font-size:clamp(9.5px,.75vw,11.5px);color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.3em}
+</style>
 </head>
 <body>
 
-    <canvas id="scene-canvas"></canvas>
-    <div class="vignette-layer"></div>
+<div id="bg-slides"></div>
+<canvas id="scene"></canvas>
+<div class="shade"></div>
 
-    <div class="app">
-        <header class="head">
-            <div>
-                <div class="eyebrow">
-                    <span class="status-pill"><span class="pulse-led"></span> En développement</span>
-                    <span class="divider-dot">•</span>
-                    <span>Créé en Novembre 2026</span>
-                </div>
-                <h1 class="title">Red<span>Line</span> Roleplay</h1>
-                <p class="creator-line">Créé et développé par <strong>MrZone</strong></p>
-            </div>
+<div class="app">
 
-            <div class="readouts">
-                <div class="readout">
-                    <small>Carte</small>
-                    <span id="ui-map">rp_rockford_glife_new_v1</span>
-                </div>
-                <div class="readout">
-                    <small>Mode</small>
-                    <span id="ui-mode">DarkRP</span>
-                </div>
-                <div class="readout">
-                    <small>Joueur</small>
-                    <span id="ui-player">Connexion...</span>
-                </div>
-            </div>
-        </header>
+  <!-- ===== EN-TETE ===== -->
+  <header class="head in" style="animation-delay:.05s">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#be123c"/></linearGradient></defs>
+        <path d="M50 4 90 20v30c0 26-17 42-40 48C27 92 10 76 10 50V20z" fill="rgba(10,12,18,.85)" stroke="url(#lg)" stroke-width="4"/>
+        <path d="M30 66V34h20c9 0 15 5 15 12s-6 12-15 12H30m22 0 14 8" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <div class="eyebrow">
+          <span class="pill"><span class="led"></span><span id="c-state">En développement</span></span>
+          <span>•</span><span id="c-since">Créé en Novembre 2026</span>
+        </div>
+        <h1 class="title" id="c-title">Red<span>Line</span> Roleplay</h1>
+        <p class="by">Créé et développé par <strong id="c-owner">MrZone</strong></p>
+      </div>
+    </div>
+    <div class="readouts">
+      <div class="ro"><small>Carte</small><span id="ui-map">...</span></div>
+      <div class="ro"><small>Mode</small><span id="ui-mode">DarkRP</span></div>
+      <div class="ro"><small>Slots</small><span id="ui-slots">...</span></div>
+    </div>
+  </header>
 
-        <main class="grid-main">
-            <section class="box">
-                <div>
-                    <div class="box-top">
-                        <strong>Présentation du serveur</strong>
-                        <span>FR • Phase de tests</span>
-                    </div>
-                    <p class="project-summary">
-                        <strong>RedLine Roleplay</strong> est un projet DarkRP français lancé en <strong>novembre 2026</strong>, actuellement en développement afin de bâtir un serveur stable, vivant et centré sur la qualité des interactions.
-                    </p>
-                </div>
+  <!-- ===== CENTRE ===== -->
+  <main class="main">
 
-                <div class="pillars">
-                    <div class="pillar">
-                        <div class="pillar-head">
-                            <strong>Métiers & Économie</strong>
-                            <code>RP</code>
-                        </div>
-                        <p>Activités légales et illégales équilibrées pour favoriser le jeu collectif.</p>
-                    </div>
-                    <div class="pillar">
-                        <div class="pillar-head">
-                            <strong>Armement CW 2.0</strong>
-                            <code>WEP</code>
-                        </div>
-                        <p>Prise en main posée et port visible sur le dos ou la hanche.</p>
-                    </div>
-                    <div class="pillar">
-                        <div class="pillar-head">
-                            <strong>Développement actif</strong>
-                            <code>DEV</code>
-                        </div>
-                        <p>Scripts, cartes et équilibrage affinés selon les retours en test.</p>
-                    </div>
-                    <div class="pillar">
-                        <div class="pillar-head">
-                            <strong>Cohérence des scènes</strong>
-                            <code>CITY</code>
-                        </div>
-                        <p>Des échanges suivis, crédibles et agréables pour chaque joueur.</p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="box">
-                <div>
-                    <div class="box-top">
-                        <strong>Commandes & Repères</strong>
-                        <span>En jeu</span>
-                    </div>
-                    <ul class="guide-list">
-                        <li class="guide-row">
-                            <span>Menu des métiers & achats</span>
-                            <span class="key-badge">F4</span>
-                        </li>
-                        <li class="guide-row">
-                            <span>Demander l'aide du staff</span>
-                            <span class="key-badge">///</span>
-                        </li>
-                        <li class="guide-row">
-                            <span>Chat hors-RP local</span>
-                            <span class="key-badge">//</span>
-                        </li>
-                        <li class="guide-row">
-                            <span>Interaction / Menu contextuel</span>
-                            <span class="key-badge">E / C</span>
-                        </li>
-                    </ul>
-                </div>
-
-                <p class="guide-note">
-                    En phase de tests, conserve toujours une trace des éventuels bugs rencontrés pour aider à les corriger rapidement.
-                </p>
-            </section>
-
-            <section class="box">
-                <div class="box-top">
-                    <strong>Tip</strong>
-                    <span id="ui-tip-num">01 / 04</span>
-                </div>
-
-                <div class="tip-stage">
-                    <h2 class="tip-headline" id="ui-tip-title">Utilise F4 pour explorer les métiers et préparer ton départ.</h2>
-                    <p class="tip-body" id="ui-tip-desc">Vérifie les rôles disponibles, les équipements et les conditions avant de lancer une scène en ville.</p>
-                </div>
-
-                <div class="tip-controls">
-                    <div class="tip-bar-top">
-                        <span>Conseils en jeu</span>
-                        <div class="tip-tabs" id="ui-tip-tabs">
-                            <button type="button" class="tip-tab active" data-i="0">1</button>
-                            <button type="button" class="tip-tab" data-i="1">2</button>
-                            <button type="button" class="tip-tab" data-i="2">3</button>
-                            <button type="button" class="tip-tab" data-i="3">4</button>
-                        </div>
-                    </div>
-                    <div class="sweep-track">
-                        <div class="sweep-fill" id="ui-tip-sweep"></div>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <footer class="loader-dock">
-            <div class="loader-row">
-                <span class="loader-status" id="ui-status">Connexion au serveur...</span>
-                <div class="loader-right">
-                    <span class="loader-files" id="ui-files">Préparation...</span>
-                    <span class="loader-pct" id="ui-pct">0%</span>
-                </div>
-            </div>
-            <div class="gauge">
-                <div class="gauge-fill" id="ui-gauge"></div>
-            </div>
-        </footer>
+    <!-- Gauche : joueur -->
+    <div class="col in" style="animation-delay:.15s">
+      <section class="box" style="flex:1">
+        <div class="box-top"><strong>Ton profil</strong><span id="ui-clock">00:00</span></div>
+        <div class="player">
+          <div class="avatar" id="ui-avatar">R</div>
+          <div><h3 id="ui-hello">Bienvenue, citoyen</h3><p id="ui-steam">Connexion...</p></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><small>Langue</small><b id="ui-lang">Français</b></div>
+          <div class="stat"><small>Phase</small><b id="ui-phase">Tests</b></div>
+          <div class="stat"><small>Temps</small><b id="ui-elapsed">0 s</b></div>
+          <div class="stat"><small>Fichiers</small><b id="ui-filestat">...</b></div>
+        </div>
+        <p class="welcome" id="c-welcome"></p>
+      </section>
     </div>
 
-    <script>
-        /* =========================================================
-           SCÈNE ANIMÉE : VAGUES LUMINEUSES, BRUME EN MOUVEMENT,
-           PARTICULES FLOTTANTES ET CRÊTES EN PARALLAXE
-           ========================================================= */
-        const canvas = document.getElementById('scene-canvas');
-        const ctx = canvas.getContext('2d');
-        let w = 0;
-        let h = 0;
+    <!-- Centre : panneaux -->
+    <div class="col in" style="animation-delay:.25s">
+      <section class="box" style="flex:1">
+        <div class="box-top"><strong id="ui-panel-title">Règles essentielles</strong><span id="ui-panel-num">1 / 4</span></div>
+        <div class="panel-wrap" id="panels"></div>
+        <div class="dots" id="dots"></div>
+        <div class="dot-names" id="dot-names"></div>
+      </section>
+    </div>
 
-        function resizeScene() {
-            w = canvas.width = window.innerWidth;
-            h = canvas.height = window.innerHeight;
+    <!-- Droite : tips + liens -->
+    <div class="col in" style="animation-delay:.35s">
+      <section class="box" style="flex:1">
+        <div class="box-top"><strong>Astuce</strong><span id="ui-tip-num">1 / 4</span></div>
+        <h2 class="tip-h" id="ui-tip-h"></h2>
+        <p class="tip-b" id="ui-tip-b"></p>
+      </section>
+      <section class="box">
+        <div class="box-top"><strong>Nous retrouver</strong><span>Liens</span></div>
+        <div id="links"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===== BAS : CHARGEMENT ===== -->
+  <footer class="dock in" style="animation-delay:.45s">
+    <div class="steps" id="steps"></div>
+    <div class="line">
+      <span class="status" id="ui-status">Connexion au serveur...</span>
+      <div class="right"><span class="meta" id="ui-files">Préparation...</span><span class="pct" id="ui-pct">0%</span></div>
+    </div>
+    <div class="gauge"><div class="fill" id="ui-fill"></div></div>
+    <div class="file" id="ui-file"></div>
+  </footer>
+</div>
+
+<script>
+/* =====================================================================
+   CONFIGURATION : tout ce que tu peux modifier est ICI
+   ===================================================================== */
+var CONFIG = {
+  title: ["Red", "Line", " Roleplay"],      // "Red" + "Line" (italique rouge) + " Roleplay"
+  state: "En développement",
+  since: "Créé en Novembre 2026",
+  owner: "MrZone",
+  phase: "Tests",
+  welcome: "Prends le temps de lire les règles pendant le chargement : elles évitent la plupart des sanctions.",
+
+  // Musique (laisse "" pour désactiver). Mets un .mp3/.ogg hébergé dans ton dépôt GitHub, ex : "music/theme.mp3"
+  music: "",
+  musicVolumeMax: 0.35,   // 0 à 1 (le volume du jeu est aussi respecté)
+
+  // Images de fond (laisse [] pour garder l'animation). Ex : ["img/bg1.jpg","img/bg2.jpg"]
+  backgrounds: [],
+
+  // Liens affichés à droite (affichage seulement : on ne peut pas cliquer pendant le chargement)
+  links: [
+    { label: "Discord", value: "discord.gg/ton-lien" },
+    { label: "Site", value: "ton-site.fr" },
+    { label: "Aide en jeu", value: "///  ton message" }
+  ],
+
+  // Astuces (colonne de droite)
+  tips: [
+    { t: "Utilise F4 pour explorer les métiers.", d: "Vérifie les rôles disponibles, les équipements et les conditions avant de lancer une scène en ville." },
+    { t: "Tape /// suivi de ton message pour appeler le staff.", d: "Garde le chat principal pour le roleplay et utilise /// uniquement si tu as besoin d'aide." },
+    { t: "Privilégie l'échange et la mise en scène.", d: "Une discussion, un commerce ou un imprévu créent de meilleurs moments qu'un farm isolé." },
+    { t: "Le serveur est en développement.", d: "Si tu remarques un bug ou une amélioration utile, fais-le remonter au staff." }
+  ],
+
+  // Panneaux du centre : type "rules" | "news" | "keys" | "team"
+  panels: [
+    { name: "Règles", title: "Règles essentielles", lead: "À respecter en toutes circonstances.", type: "rules", items: [
+      ["Respect avant tout", "Pas d'insultes, de harcèlement ni de propos discriminatoires, en RP comme hors RP."],
+      ["Roleplay sérieux", "Reste dans ton personnage. Pas de Metagaming, pas de PowerGaming."],
+      ["Valeur de la vie (FearRP)", "Agis comme si ta vie comptait : obéis face à une arme, ne fonce pas sous les balles."],
+      ["Pas de RDM / VDM", "Tuer ou renverser sans raison RP est interdit et sanctionné."],
+      ["Staff & aide", "Une question ou un problème ? Utilise /// et attends la réponse d'un membre du staff."]
+    ]},
+    { name: "Nouveautés", title: "Nouveautés du serveur", lead: "Ce qui a changé récemment.", type: "news", items: [
+      ["Nouveau système d'identité", "Crée ton personnage (nom, prénom, genre) à ta première connexion.", "NOUVEAU", ""],
+      ["Panel staff refait", "Rôles, sanctions, annonces et logs complets pour l'équipe.", "STAFF", "gold"],
+      ["Interface plus propre", "Moins d'informations parasites à l'écran, meilleure lisibilité.", "UI", "green"],
+      ["Droits de spawn", "Seuls les props sont autorisés aux joueurs. Le reste est réservé au staff.", "RÈGLE", ""]
+    ]},
+    { name: "Commandes", title: "Commandes & raccourcis", lead: "Les bases pour bien démarrer.", type: "keys", items: [
+      ["Menu des métiers et achats", "F4"],
+      ["Demander l'aide du staff", "///"],
+      ["Chat hors-RP local", "//"],
+      ["Menu contextuel / interaction", "C / E"],
+      ["Ouvrir le menu de props", "Q"]
+    ]},
+    { name: "Équipe", title: "L'équipe du serveur", lead: "Par ordre de responsabilité.", type: "team", items: [
+      ["Administrateur", "Gestion complète du serveur", "ADMIN", ""],
+      ["Responsable Staff", "Encadre toute l'équipe", "RESP.", "gold"],
+      ["Responsable Modération", "Encadre les modérateurs", "RESP.", "gold"],
+      ["Responsable Animateur", "Encadre les animateurs", "RESP.", "gold"],
+      ["Modérateurs et Animateurs", "Sanctions, aide et événements", "STAFF", "green"]
+    ]}
+  ],
+
+  panelDuration: 9000,   // durée d'un panneau (ms)
+  tipDuration: 7000      // durée d'une astuce (ms)
+};
+
+/* =====================================================================
+   OUTILS
+   ===================================================================== */
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+/* =====================================================================
+   TEXTES DE BASE
+   ===================================================================== */
+(function(){
+  $("c-title").innerHTML = esc(CONFIG.title[0]) + "<span>" + esc(CONFIG.title[1]) + "</span>" + esc(CONFIG.title[2]);
+  $("c-state").textContent = CONFIG.state;
+  $("c-since").textContent = CONFIG.since;
+  $("c-owner").textContent = CONFIG.owner;
+  $("ui-phase").textContent = CONFIG.phase;
+  $("c-welcome").textContent = CONFIG.welcome;
+  document.title = CONFIG.title.join("") + " - Chargement";
+
+  var links = $("links");
+  CONFIG.links.forEach(function(l){
+    links.appendChild(el("div", "link-row", "<small>" + esc(l.label) + "</small><b>" + esc(l.value) + "</b>"));
+  });
+})();
+
+/* Horloge locale */
+function tickClock(){
+  var d = new Date();
+  $("ui-clock").textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+}
+tickClock(); setInterval(tickClock, 10000);
+
+/* =====================================================================
+   FOND : images (si configurées) + scène animée légère
+   ===================================================================== */
+(function(){
+  var bgs = CONFIG.backgrounds || [];
+  if (!bgs.length) return;
+  var box = $("bg-slides"), slides = [], idx = 0;
+  bgs.forEach(function(src){
+    var s = el("div", "slide"); s.style.backgroundImage = "url('" + src.replace(/'/g, "%27") + "')";
+    box.appendChild(s); slides.push(s);
+  });
+  function show(){
+    slides.forEach(function(s, i){ s.classList.remove("on"); if (i === idx) { void s.offsetWidth; s.classList.add("on"); } });
+    idx = (idx + 1) % slides.length;
+  }
+  show(); if (slides.length > 1) setInterval(show, 8000);
+})();
+
+(function(){
+  var cv = $("scene"), ctx = cv.getContext("2d"), W = 0, H = 0;
+  var hasBg = (CONFIG.backgrounds || []).length > 0;
+  function size(){ W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+  window.addEventListener("resize", size); size();
+
+  var motes = [];
+  for (var i = 0; i < 60; i++) motes.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + .4, vy: -(Math.random() * .00022 + .00006), vx: (Math.random() - .5) * .00016, ph: Math.random() * 6.28 });
+
+  function frame(now){
+    var t = now * .001;
+    ctx.clearRect(0, 0, W, H);
+    if (!hasBg) {
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "#090c12"); g.addColorStop(.55, "#131925"); g.addColorStop(.85, "#1a1621"); g.addColorStop(1, "#06080c");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      var gx = W * (.5 + Math.sin(t * .22) * .16), gy = H * (.64 + Math.cos(t * .28) * .03);
+      var rg = ctx.createRadialGradient(gx, gy, 10, gx, gy, W * .6);
+      rg.addColorStop(0, "rgba(225,29,72,.16)"); rg.addColorStop(.5, "rgba(234,179,8,.04)"); rg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+      for (var l = 0; l < 5; l++) {
+        ctx.beginPath();
+        var by = H * (.28 + l * .12);
+        for (var x = 0; x <= W + 24; x += 24) {
+          var u = x / W;
+          var y = by + Math.sin(u * 4.5 + t * (.6 + l * .14) + l) * 20 + Math.cos(u * 2.4 - t * .35 + l * .7) * 9;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
-        window.addEventListener('resize', resizeScene);
-        resizeScene();
+        ctx.strokeStyle = l === 1 ? "rgba(251,113,133,.06)" : "rgba(245,242,235," + (.04 - l * .006) + ")";
+        ctx.lineWidth = l === 1 ? 1.5 : 1.1; ctx.stroke();
+      }
+      var sf = Math.sin(t * .2) * 10;
+      ctx.fillStyle = "#0b0f16"; ctx.beginPath(); ctx.moveTo(0, H * .8);
+      ctx.lineTo(W * .18 + sf, H * .66); ctx.lineTo(W * .36 + sf, H * .74); ctx.lineTo(W * .56 + sf, H * .62);
+      ctx.lineTo(W * .78 + sf, H * .72); ctx.lineTo(W, H * .67); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+      var sn = Math.cos(t * .25) * 16;
+      ctx.fillStyle = "#07090d"; ctx.beginPath(); ctx.moveTo(0, H * .87);
+      ctx.lineTo(W * .28 + sn, H * .81); ctx.lineTo(W * .62 + sn, H * .86); ctx.lineTo(W * .88 + sn, H * .8);
+      ctx.lineTo(W, H * .85); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+    }
+    for (var k = 0; k < motes.length; k++) {
+      var m = motes[k];
+      m.x += m.vx + Math.sin(t * .7 + m.ph) * .00008; m.y += m.vy; m.ph += .025;
+      if (m.y < -.04) { m.y = 1.04; m.x = Math.random(); }
+      if (m.x < -.04) m.x = 1.04; if (m.x > 1.04) m.x = -.04;
+      ctx.beginPath(); ctx.arc(m.x * W, m.y * H, m.r, 0, 6.2832);
+      ctx.fillStyle = "rgba(245,242,235," + (.14 + (Math.sin(m.ph) + 1) * .15) + ")"; ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
 
-        const mistBands = Array.from({ length: 14 }, (_, idx) => ({
-            x: Math.random(),
-            y: 0.22 + (idx % 5) * 0.13 + (Math.random() - 0.5) * 0.04,
-            rx: 0.20 + Math.random() * 0.24,
-            ry: 0.035 + Math.random() * 0.04,
-            vx: (Math.random() * 0.00006 + 0.000025) * (idx % 2 === 0 ? 1 : -1),
-            alpha: 0.03 + Math.random() * 0.04
-        }));
+/* =====================================================================
+   PANNEAUX CENTRAUX (rotation automatique)
+   ===================================================================== */
+(function(){
+  var wrap = $("panels"), dots = $("dots"), names = $("dot-names");
+  var panels = [], dotFill = [], nameEls = [], cur = 0, start = 0;
 
-        const motes = Array.from({ length: 68 }, () => ({
-            x: Math.random(),
-            y: Math.random(),
-            r: Math.random() * 1.7 + 0.45,
-            vx: (Math.random() - 0.5) * 0.00018,
-            vy: -(Math.random() * 0.00022 + 0.00006),
-            phase: Math.random() * Math.PI * 2
-        }));
+  CONFIG.panels.forEach(function(p){
+    var d = el("div", "panel");
+    var html = "<h2>" + esc(p.title) + "</h2><p class='lead'>" + esc(p.lead) + "</p><div class='list'>";
+    p.items.forEach(function(it, i){
+      if (p.type === "rules") {
+        html += "<div class='row'><span class='num'>" + ("0" + (i + 1)).slice(-2) + "</span><div><b>" + esc(it[0]) + "</b><p>" + esc(it[1]) + "</p></div></div>";
+      } else if (p.type === "keys") {
+        html += "<div class='row' style='align-items:center'><div><b>" + esc(it[0]) + "</b></div><span class='key' style='margin-left:auto'>" + esc(it[1]) + "</span></div>";
+      } else {
+        html += "<div class='row'><div><b>" + esc(it[0]) + "</b><p>" + esc(it[1]) + "</p></div><span class='tag " + esc(it[3] || "") + "'>" + esc(it[2] || "") + "</span></div>";
+      }
+    });
+    html += "</div>";
+    d.innerHTML = html; wrap.appendChild(d); panels.push(d);
 
-        function drawFrame(now) {
-            const t = now * 0.001;
-            ctx.clearRect(0, 0, w, h);
+    var dt = el("div", "dot", "<i></i>"); dots.appendChild(dt); dotFill.push(dt);
+    var n = el("span", "", esc(p.name)); names.appendChild(n); nameEls.push(n);
+  });
 
-            // Ciel profond nuancé
-            const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-            bgGrad.addColorStop(0, '#090c12');
-            bgGrad.addColorStop(0.5, '#121824');
-            bgGrad.addColorStop(0.8, '#191722');
-            bgGrad.addColorStop(1, '#070a0f');
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, w, h);
+  function setPanel(i){
+    cur = (i + panels.length) % panels.length;
+    panels.forEach(function(p, k){ p.classList.toggle("on", k === cur); });
+    nameEls.forEach(function(n, k){ n.classList.toggle("on", k === cur); });
+    dotFill.forEach(function(d, k){ d.classList.toggle("done", k < cur); d.firstChild.style.width = k < cur ? "100%" : "0%"; });
+    $("ui-panel-title").textContent = CONFIG.panels[cur].name;
+    $("ui-panel-num").textContent = (cur + 1) + " / " + panels.length;
+    start = performance.now();
+  }
+  function loop(now){
+    var pct = Math.min(1, (now - start) / CONFIG.panelDuration);
+    dotFill[cur].firstChild.style.width = (pct * 100) + "%";
+    if (pct >= 1) setPanel(cur + 1);
+    requestAnimationFrame(loop);
+  }
+  setPanel(0); requestAnimationFrame(loop);
+})();
 
-            // Lueur d'horizon animée
-            const glowX = w * (0.5 + Math.sin(t * 0.22) * 0.15);
-            const glowY = h * (0.62 + Math.cos(t * 0.28) * 0.035);
-            const horizonGlow = ctx.createRadialGradient(glowX, glowY, 15, glowX, glowY, w * 0.58);
-            horizonGlow.addColorStop(0, 'rgba(225, 29, 72, 0.13)');
-            horizonGlow.addColorStop(0.45, 'rgba(234, 179, 8, 0.05)');
-            horizonGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.fillStyle = horizonGlow;
-            ctx.fillRect(0, 0, w, h);
+/* =====================================================================
+   ASTUCES (colonne droite)
+   ===================================================================== */
+(function(){
+  var i = 0, h = $("ui-tip-h"), b = $("ui-tip-b");
+  function show(){
+    h.style.opacity = "0"; h.style.transform = "translateY(6px)"; b.style.opacity = "0";
+    setTimeout(function(){
+      var t = CONFIG.tips[i];
+      h.textContent = t.t; b.textContent = t.d;
+      $("ui-tip-num").textContent = (i + 1) + " / " + CONFIG.tips.length;
+      h.style.opacity = "1"; h.style.transform = "none"; b.style.opacity = "1";
+      i = (i + 1) % CONFIG.tips.length;
+    }, 280);
+  }
+  show(); setInterval(show, CONFIG.tipDuration);
+})();
 
-            // Rubans lumineux qui ondulent en continu
-            for (let lane = 0; lane < 5; lane++) {
-                ctx.beginPath();
-                const baseY = h * (0.28 + lane * 0.12);
-                for (let x = 0; x <= w + 20; x += 20) {
-                    const u = x / w;
-                    const y = baseY
-                        + Math.sin(u * 4.5 + t * (0.6 + lane * 0.14) + lane) * 20
-                        + Math.cos(u * 2.4 - t * 0.35 + lane * 0.7) * 9;
-                    if (x === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.strokeStyle = lane === 1
-                    ? 'rgba(251, 113, 133, 0.055)'
-                    : `rgba(245, 242, 235, ${0.036 - lane * 0.005})`;
-                ctx.lineWidth = lane === 1 ? 1.5 : 1.1;
-                ctx.stroke();
-            }
+/* =====================================================================
+   MUSIQUE (optionnelle)
+   ===================================================================== */
+var audio = null, gameVolume = 1;
+(function(){
+  if (!CONFIG.music) return;
+  try {
+    audio = new Audio(CONFIG.music); audio.loop = true; audio.volume = 0;
+    var p = audio.play(); if (p && p.catch) p.catch(function(){});
+    var up = setInterval(function(){
+      if (!audio) return clearInterval(up);
+      var target = CONFIG.musicVolumeMax * gameVolume;
+      audio.volume = Math.min(target, audio.volume + .01);
+      if (audio.volume >= target) clearInterval(up);
+    }, 100);
+  } catch (e) {}
+})();
 
-            // Brume dérivante
-            mistBands.forEach(b => {
-                b.x += b.vx;
-                if (b.x > 1.25) b.x = -0.25;
-                if (b.x < -0.25) b.x = 1.25;
+/* =====================================================================
+   LOGIQUE DE CHARGEMENT
+   Etapes (dans l'ordre) : le programme ne recule jamais.
+   ===================================================================== */
+var STEPS = [
+  { key: "connect",  label: "Connexion",  floor: 0,  cap: 8 },
+  { key: "info",     label: "Infos",      floor: 8,  cap: 20 },
+  { key: "workshop", label: "Workshop",   floor: 20, cap: 30 },
+  { key: "download", label: "Fichiers",   floor: 30, cap: 78 },
+  { key: "mount",    label: "Montage",    floor: 78, cap: 90 },
+  { key: "lua",      label: "Scripts",    floor: 90, cap: 99 }
+];
+var stepIdx = 0, target = 1, shown = 0, filesTotal = 0, filesNeeded = 0, t0 = Date.now(), gmodSeen = false, finished = false;
 
-                const cx = b.x * w;
-                const cy = b.y * h + Math.sin(t * 0.5 + b.x * 5) * 7;
-                const rx = b.rx * w;
-                const ry = b.ry * h;
+(function(){
+  var box = $("steps");
+  STEPS.forEach(function(s, i){ var d = el("div", "step", "<i>" + (i + 1) + "</i><span>" + esc(s.label) + "</span>"); d.id = "st-" + i; box.appendChild(d); });
+})();
 
-                const grad = ctx.createRadialGradient(cx, cy, ry * 0.1, cx, cy, rx);
-                grad.addColorStop(0, `rgba(226, 232, 240, ${b.alpha})`);
-                grad.addColorStop(1, 'rgba(226, 232, 240, 0)');
-                ctx.fillStyle = grad;
-                ctx.beginPath();
-                ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-                ctx.fill();
-            });
+function renderSteps(){
+  STEPS.forEach(function(s, i){
+    var d = $("st-" + i);
+    d.classList.toggle("done", i < stepIdx);
+    d.classList.toggle("now", i === stepIdx);
+    d.firstChild.textContent = i < stepIdx ? "✓" : String(i + 1);
+  });
+}
+function goStep(i){
+  if (i <= stepIdx && i !== 0) return;
+  if (i > stepIdx) { stepIdx = i; if (target < STEPS[i].floor) target = STEPS[i].floor; renderSteps(); }
+}
+function setStatus(txt){ $("ui-status").textContent = txt; }
 
-            // Particules flottantes
-            motes.forEach(m => {
-                m.x += m.vx + Math.sin(t * 0.7 + m.phase) * 0.00008;
-                m.y += m.vy;
-                m.phase += 0.025;
-                if (m.y < -0.04) {
-                    m.y = 1.04;
-                    m.x = Math.random();
-                }
-                if (m.x < -0.04) m.x = 1.04;
-                if (m.x > 1.04) m.x = -0.04;
+/* Lissage de la barre : monte doucement, ne recule jamais, avance un peu seule si le jeu est silencieux */
+setInterval(function(){
+  var cap = STEPS[stepIdx].cap;
+  if (!finished && target < cap - 1) target += 0.04;       /* petite avance automatique dans l'étape */
+  if (shown < target) shown += Math.max(0.15, (target - shown) * 0.08);
+  if (shown > 100) shown = 100;
+  $("ui-fill").style.width = shown.toFixed(1) + "%";
+  $("ui-pct").textContent = Math.floor(shown) + "%";
+}, 50);
 
-                const alpha = 0.14 + (Math.sin(m.phase) + 1) * 0.16;
-                ctx.beginPath();
-                ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(245, 242, 235, ${alpha})`;
-                ctx.fill();
-            });
+setInterval(function(){
+  var s = Math.floor((Date.now() - t0) / 1000);
+  $("ui-elapsed").textContent = s < 60 ? s + " s" : Math.floor(s / 60) + " min " + (s % 60) + " s";
+}, 1000);
 
-            // Relief arrière et avant-plan en parallaxe légère
-            const shiftFar = Math.sin(t * 0.2) * 10;
-            ctx.fillStyle = '#0c1018';
-            ctx.beginPath();
-            ctx.moveTo(0, h * 0.78);
-            ctx.lineTo(w * 0.18 + shiftFar, h * 0.65);
-            ctx.lineTo(w * 0.36 + shiftFar, h * 0.73);
-            ctx.lineTo(w * 0.56 + shiftFar, h * 0.61);
-            ctx.lineTo(w * 0.78 + shiftFar, h * 0.71);
-            ctx.lineTo(w, h * 0.66);
-            ctx.lineTo(w, h);
-            ctx.lineTo(0, h);
-            ctx.closePath();
-            ctx.fill();
+function syncFiles(){
+  if (filesTotal > 0) {
+    var done = Math.max(0, filesTotal - filesNeeded);
+    $("ui-files").textContent = done + " / " + filesTotal + " fichiers";
+    $("ui-filestat").textContent = done + " / " + filesTotal;
+    goStep(3);
+    var p = STEPS[3].floor + (STEPS[3].cap - STEPS[3].floor) * (done / filesTotal);
+    if (p > target) target = p;
+  }
+}
 
-            const shiftNear = Math.cos(t * 0.25) * 16;
-            ctx.fillStyle = '#080b10';
-            ctx.beginPath();
-            ctx.moveTo(0, h * 0.85);
-            ctx.lineTo(w * 0.28 + shiftNear, h * 0.79);
-            ctx.lineTo(w * 0.62 + shiftNear, h * 0.84);
-            ctx.lineTo(w * 0.88 + shiftNear, h * 0.78);
-            ctx.lineTo(w, h * 0.83);
-            ctx.lineTo(w, h);
-            ctx.lineTo(0, h);
-            ctx.closePath();
-            ctx.fill();
+/* ---------- Fonctions appelées par Garry's Mod ---------- */
+function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode, volume, language){
+  gmodSeen = true;
+  if (mapname)    $("ui-map").textContent = mapname;
+  if (gamemode)   $("ui-mode").textContent = gamemode;
+  if (maxplayers) $("ui-slots").textContent = maxplayers + " joueurs";
+  if (steamid) {
+    $("ui-steam").textContent = steamid;
+    $("ui-hello").textContent = "Bienvenue, citoyen";
+    $("ui-avatar").textContent = String(steamid).slice(-2);
+  }
+  if (language) $("ui-lang").textContent = String(language).toUpperCase();
+  if (typeof volume === "number" && !isNaN(volume)) { gameVolume = volume; if (audio) audio.volume = Math.min(audio.volume, CONFIG.musicVolumeMax * gameVolume); }
+  goStep(1); setStatus("Informations du serveur reçues");
+}
+function SetFilesTotal(total){ gmodSeen = true; filesTotal = Number(total) || 0; syncFiles(); }
+function SetFilesNeeded(needed){ gmodSeen = true; filesNeeded = Number(needed) || 0; syncFiles(); }
+function DownloadingFile(fileName){
+  gmodSeen = true; goStep(3);
+  var f = String(fileName || "");
+  $("ui-file").textContent = f;
+  setStatus("Téléchargement : " + f.split("/").pop());
+}
+function SetStatusChanged(status){
+  gmodSeen = true;
+  var s = String(status || ""), l = s.toLowerCase(), label = s;
+  if (l.indexOf("retrieving server info") >= 0)      { goStep(1); label = "Récupération des infos du serveur..."; }
+  else if (l.indexOf("getting addon info") >= 0)      { goStep(2); label = "Vérification du Workshop..."; }
+  else if (l.indexOf("workshop complete") >= 0)       { goStep(3); label = "Workshop prêt."; }
+  else if (l.indexOf("workshop") >= 0)                { goStep(2); label = "Workshop : " + s; }
+  else if (l.indexOf("mounting") >= 0)                { goStep(4); label = "Montage des addons..."; }
+  else if (l.indexOf("sending client info") >= 0)     { goStep(5); label = "Envoi de tes informations..."; }
+  else if (l.indexOf("client info sent") >= 0)        { goStep(5); label = "Informations envoyées."; }
+  else if (l.indexOf("starting lua") >= 0)            { goStep(5); label = "Démarrage des scripts..."; if (target < 96) target = 96; }
+  else if (l.indexOf("lua") >= 0)                     { goStep(5); label = "Scripts : " + s; }
+  else if (l.indexOf("downloading") >= 0)             { goStep(3); label = "Téléchargement en cours..."; }
+  setStatus(label);
+}
 
-            requestAnimationFrame(drawFrame);
-        }
-        requestAnimationFrame(drawFrame);
-
-        /* =========================================================
-           ROTATION DES TIPS AVEC ONGLETS & BARRE TEMPORELLE
-           ========================================================= */
-        const tips = [
-            {
-                title: "Utilise F4 pour explorer les métiers et préparer ton départ.",
-                desc: "Vérifie les rôles disponibles, les équipements et les conditions avant de lancer une scène en ville."
-            },
-            {
-                title: "Tape /// suivi de ton message pour solliciter le staff.",
-                desc: "Garde le chat principal pour le roleplay et utilise /// uniquement si tu as besoin d'aide ou d'un souci."
-            },
-            {
-                title: "Privilégie l'échange et la mise en scène avec les autres joueurs.",
-                desc: "Une discussion, un commerce ou un imprévu créent souvent de meilleurs moments qu'un farm isolé."
-            },
-            {
-                title: "Le serveur est en développement : tes retours font avancer le projet.",
-                desc: "Si tu remarques un bug, un réglage à affiner ou une amélioration utile, fais-le remonter à MrZone."
-            }
-        ];
-
-        const DURATION = 7000;
-        let tipIndex = 0;
-        let tipStartTime = performance.now();
-
-        const tipTitleEl = document.getElementById('ui-tip-title');
-        const tipDescEl = document.getElementById('ui-tip-desc');
-        const tipNumEl = document.getElementById('ui-tip-num');
-        const tipSweepEl = document.getElementById('ui-tip-sweep');
-        const tipTabs = document.querySelectorAll('.tip-tab');
-
-        function setTip(idx) {
-            tipIndex = (idx + tips.length) % tips.length;
-            tipTitleEl.style.opacity = '0';
-            tipTitleEl.style.transform = 'translateY(6px)';
-            tipDescEl.style.opacity = '0';
-
-            setTimeout(() => {
-                const current = tips[tipIndex];
-                tipTitleEl.textContent = current.title;
-                tipDescEl.textContent = current.desc;
-                tipNumEl.textContent = `0${tipIndex + 1} / 0${tips.length}`;
-                tipTabs.forEach((tab, i) => tab.classList.toggle('active', i === tipIndex));
-
-                tipTitleEl.style.opacity = '1';
-                tipTitleEl.style.transform = 'translateY(0)';
-                tipDescEl.style.opacity = '1';
-            }, 210);
-
-            tipStartTime = performance.now();
-        }
-
-        tipTabs.forEach(tab => {
-            tab.addEventListener('click', () => setTip(Number(tab.dataset.i)));
-        });
-
-        function stepTipBar(now) {
-            const elapsed = now - tipStartTime;
-            const pct = Math.min(100, (elapsed / DURATION) * 100);
-            tipSweepEl.style.width = pct + "%";
-            if (elapsed >= DURATION) {
-                setTip(tipIndex + 1);
-            }
-            requestAnimationFrame(stepTipBar);
-        }
-        requestAnimationFrame(stepTipBar);
-
-        /* =========================================================
-           HOOKS GARRY'S MOD (sv_loadingurl)
-           ========================================================= */
-        let totalCount = 0;
-        let neededCount = 0;
-
-        function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
-            if (mapname) document.getElementById('ui-map').textContent = mapname;
-            if (gamemode) document.getElementById('ui-mode').textContent = gamemode;
-            if (steamid) document.getElementById('ui-player').textContent = steamid;
-        }
-
-        function SetFilesTotal(total) {
-            totalCount = total;
-            syncGauge();
-        }
-
-        function SetFilesNeeded(needed) {
-            neededCount = needed;
-            syncGauge();
-        }
-
-        function DownloadingFile(fileName) {
-            const clean = fileName.split('/').pop();
-            document.getElementById('ui-status').textContent = "Téléchargement : " + clean;
-        }
-
-        function SetStatusChanged(status) {
-            const fr = {
-                "Retrieving server info...": "Récupération des infos du serveur...",
-                "Getting addon info for": "Vérification du Workshop...",
-                "Mounting Addons": "Montage des addons...",
-                "Workshop Complete": "Workshop prêt.",
-                "Sending client info...": "Envoi des informations...",
-                "Starting Lua...": "Démarrage des scripts..."
-            };
-            let label = status;
-            for (const [en, val] of Object.entries(fr)) {
-                if (status.includes(en)) {
-                    label = val;
-                    break;
-                }
-            }
-            document.getElementById('ui-status').textContent = label;
-            if (status.includes("Sending client info")) setGaugePct(90);
-            if (status.includes("Starting Lua")) setGaugePct(98);
-        }
-
-        function setGaugePct(val) {
-            const p = Math.max(0, Math.min(100, Math.round(val)));
-            document.getElementById('ui-gauge').style.width = p + "%";
-            document.getElementById('ui-pct').textContent = p + "%";
-        }
-
-        function syncGauge() {
-            if (totalCount > 0) {
-                const done = Math.max(0, totalCount - neededCount);
-                setGaugePct((done / totalCount) * 85);
-                document.getElementById('ui-files').textContent = `${done} / ${totalCount} fichiers`;
-            }
-        }
-
-        if (!navigator.userAgent.includes("Awesomium") && !navigator.userAgent.includes("GMod")) {
-            let p = 0;
-            const timer = setInterval(() => {
-                p += 2;
-                if (p <= 100) {
-                    setGaugePct(p);
-                    document.getElementById('ui-files').textContent = "Aperçu navigateur";
-                } else {
-                    clearInterval(timer);
-                }
-            }, 110);
-        }
-    </script>
+/* ---------- Mode aperçu (navigateur) : seulement si le jeu ne répond pas ---------- */
+setTimeout(function(){
+  if (gmodSeen) return;
+  GameDetails("RedLine Roleplay", "", "rp_rockford_glife_new_v1", 64, "STEAM_0:1:12345678", "DarkRP", 1, "fr");
+  var seq = [
+    [600,  function(){ SetStatusChanged("Retrieving server info..."); }],
+    [1800, function(){ SetStatusChanged("Getting addon info for 14 addons"); }],
+    [3000, function(){ SetStatusChanged("Workshop Complete"); SetFilesTotal(120); SetFilesNeeded(120); }],
+    [3200, function(){
+        var n = 120, id = setInterval(function(){
+          n -= 3; SetFilesNeeded(Math.max(0, n)); DownloadingFile("materials/redline/sample_" + (120 - n) + ".vtf");
+          if (n <= 0) clearInterval(id);
+        }, 90);
+    }],
+    [8200, function(){ SetStatusChanged("Mounting Addons"); }],
+    [10000, function(){ SetStatusChanged("Sending client info..."); }],
+    [11500, function(){ SetStatusChanged("Starting Lua..."); }]
+  ];
+  seq.forEach(function(x){ setTimeout(x[1], x[0]); });
+}, 2000);
+</script>
 </body>
 </html>
