@@ -13,7 +13,9 @@ var CONFIG = {
   discord: "https://discord.gg/r7EGAK55E4",      // Vide = rien n'est affiché
   site: "",                                      // Vide = rien n'est affiché
 
-  // Le nom de la carte est AUTOMATIQUE. Pour le choisir toi-même, ajoute une ligne : "rp_ma_map_v3": "Ma Ville",
+  ville: "Northwood",                            // Nom de ta ville, affiché en haut. Vide = le nom de la carte
+
+  // Si « ville » est vide, le nom de la carte est AUTOMATIQUE. Pour le choisir toi-même, ajoute une ligne : "rp_ma_map_v3": "Ma Ville",
   nomsDesMaps: {
     "rp_glife_remake_v1a": "GLife"
   },
@@ -51,14 +53,14 @@ var CONFIG = {
       ["ecole", "Suis le tutoriel", "Tu le retrouves avec /tuto.", "#22c55e"],
       ["mallette", "Prends un métier", "Au centre des métiers.", "#3b82f6"],
       ["banque", "Dépose ton argent", "En banque, tu ne le perds pas en mourant.", "#06b6d4"],
-      ["maison", "Trouve un logement", "Visite d'abord, loue ensuite.", "#14b8a6"]
+      ["maison", "Trouve un logement", "Loue 4 heures au plus, ou achète.", "#14b8a6"]
     ]},
     { titre: "Choisis ta vie", sous: "Chaque métier a ses grades, son salaire et son tutoriel.", icone: "mallette", couleur: "#3b82f6", style: "metiers", lignes: [
       ["badge", "Police Nationale", "#3b82f6"], ["masque", "B.A.C", "#6366f1"], ["croix", "Urgence", "#10b981"], ["flamme", "Pompier", "#ef4f1d"],
       ["cle", "Dépanneur", "#f59e0b"], ["colis", "Livreur", "#22c55e"], ["toque", "Cuisinier", "#fb923c"], ["epi", "Fermier", "#84cc16"],
       ["banque", "Banque", "#06b6d4"], ["couronne", "Maire", "#eab308"], ["bouclier", "Garde du Maire", "#8b5cf6"], ["ville", "Citoyen", "#94a3b8"]
     ]},
-    { titre: "Ici, tu peux", sous: "Honnête ou pas, c'est toi qui décides.", icone: "etoile", couleur: "#eab308", style: "cartes", lignes: [
+    { titre: "À Northwood, tu peux", sous: "Honnête ou pas, c'est toi qui décides.", icone: "etoile", couleur: "#eab308", style: "cartes", lignes: [
       ["toque", "Ouvrir un restaurant", "Installe ta cuisine et fixe tes prix.", "#fb923c"],
       ["groupe", "Créer une organisation", "Un nom, un coffre, tes membres.", "#3b82f6"],
       ["masque", "Braquer la banque", "Prépare ton plan : l'alarme sonne.", "#ef4444"],
@@ -70,7 +72,7 @@ var CONFIG = {
       ["aide", "Laura Help", "Elle répond à toutes tes questions.", "#14b8a6"],
       ["sac", "Camille", "Le matériel de tous les jours.", "#ec4899"],
       ["arme", "Jack Arm", "Armes, munitions et accessoires.", "#ef4444"],
-      ["maison", "Ella Loué", "Visites et locations.", "#3b82f6"],
+      ["maison", "Ella Loué", "Visites, locations et achats.", "#3b82f6"],
       ["epi", "Jean Récolte", "Il achète tes récoltes.", "#84cc16"],
       ["voiture", "Le concessionnaire", "Permis de conduire et voitures.", "#f59e0b"]
     ]},
@@ -201,7 +203,7 @@ kbd{flex-shrink:0;min-width:4.4rem;height:4.1rem;padding:0 1rem;margin-left:1rem
 <div class="full halo" id="halo"></div>
 
 <img class="logo" id="logo" alt="RedLine Roleplay">
-<div class="infos"><span id="mapBox" style="display:none"><em data-i="carte"></em>Carte <b id="map"></b></span><span id="slotsBox" style="display:none"><em data-i="groupe"></em><b id="slots"></b>&nbsp;places</span><span id="dBox" style="display:none"><em data-i="bulle"></em><b id="disc"></b></span><span id="sBox" style="display:none"><em data-i="monde"></em><b id="site"></b></span></div>
+<div class="infos"><span id="mapBox" style="display:none"><em data-i="carte"></em><i id="mapT" style="font-style:normal">Carte</i> <b id="map"></b></span><span id="slotsBox" style="display:none"><em data-i="groupe"></em><b id="slots"></b>&nbsp;places</span><span id="dBox" style="display:none"><em data-i="bulle"></em><b id="disc"></b></span><span id="sBox" style="display:none"><em data-i="monde"></em><b id="site"></b></span></div>
 
 <main id="stage"></main>
 <div id="chap"></div>
@@ -349,7 +351,7 @@ var audio = null, gameVolume = 1;
 /* =====================================================================
    PROGRESSION : construite avec ce que Garry's Mod envoie vraiment
    ===================================================================== */
-var STEPS = [["Connexion", 0, 10], ["Téléchargement", 10, 74], ["Installation", 74, 88], ["Préparation", 88, 97], ["En ville", 97, 100]];
+var STEPS = [["Connexion", 0, 10], ["Téléchargement", 10, 74], ["Installation", 74, 88], ["Préparation", 88, 97], ["Northwood", 97, 100]];
 var step = 0, target = 2, shown = 0, needed = 0, got = {}, gotN = 0, began = Date.now(), lastMsg = Date.now(), gmod = false, demo = false, timers = [];
 STEPS.forEach(function(s, i){ el("span", "", tuile(ICO_ETAPES[i], "", "div") + esc(s[0]), $("steps")).style.left = ARRETS[i] + "%"; });
 function steps(){ var c = $("steps").children; for (var i = 0; i < c.length; i++) c[i].className = i < step ? "ok" : (i === step ? "now" : ""); }
@@ -392,7 +394,7 @@ function nomMap(m){
 /* ---------- Les 5 fonctions appelées par Garry's Mod ---------- */
 function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode, volume, language, niceGamemode){
   real();
-  if (mapname) { $("map").textContent = nomMap(String(mapname)); $("mapBox").style.display = ""; }
+  if (mapname) { $("map").textContent = CONFIG.ville || nomMap(String(mapname)); if (CONFIG.ville) $("mapT").textContent = "Ville"; $("mapBox").style.display = ""; }
   if (Number(maxplayers) > 0) { $("slots").textContent = maxplayers; $("slotsBox").style.display = ""; }
   if (volume != null && !isNaN(Number(volume))) gameVolume = Math.max(0, Math.min(1, Number(volume)));
 }
@@ -412,7 +414,7 @@ function SetStatusChanged(status){
   if (has("workshop complete"))                       { go(1); say("Addons du Workshop prêts"); }
   else if (has("addon info") || has("workshop"))      { go(1); say("Vérification des addons du Workshop"); }
   else if (has("mount"))                              { go(2); say("Installation des addons dans ton jeu", "Ton écran peut se figer un moment, c'est normal."); }
-  else if (has("starting lua"))                       { go(4); say("Dernière étape : la ville se prépare", "Tu arrives dans un instant."); }
+  else if (has("starting lua"))                       { go(4); say("Dernière étape : Northwood se prépare", "Tu arrives dans un instant."); }
   else if (has("lua") || has("sending client") || has("client info")) { go(3); say("Chargement des scripts du serveur"); }
   else if (has("server info") || has("game info"))    { say("Récupération des infos du serveur"); target = Math.max(target, 6); }
   else if (has("retry") || has("connect"))            { say("Connexion au serveur…"); }
